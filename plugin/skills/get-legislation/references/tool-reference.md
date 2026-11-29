@@ -171,18 +171,10 @@ the main conversation calls it.
 
 ### Model-context updates
 
-When the user selects something on a card, the host passes you a short text update, such as:
-
-- `User is viewing HB 314 votes. Selected floor vote: <description>, <date>.`
-- `User is reading <document> of HB 314.`
-- `User is viewing <name>'s votes, filtered to Yea.`
-- `User is viewing the voting record of <name>.`
-- `User is viewing the contact card for <name>.`
-
-They carry names and numbers, never ids. Map them to ids from earlier results in the conversation.
-Answer "which vote am I looking at" from the update, without a tool call. For that vote's details,
-find the roll call with `get_rollcalls` on the bill (match the description and date), then pass its
-`id` to `get_rollcall_breakdown`.
+When the user selects something on a card, the host passes you a short text update. Handle it as
+`SKILL.md` under **Cards** says ("Card selections arrive as model-context updates"). Besides the
+forms quoted there, updates read `User is viewing the voting record of <name>.` and `User is viewing
+the contact card for <name>.`
 
 ---
 
@@ -342,30 +334,8 @@ returns `No bill found with id=<id>.` Read votes and sponsors from `get_bill_dos
 Use `show_bill` when the user wants to look at a bill; `get_bill` when they want its contents read
 back.
 
-**Always pass both `headline` and `summary`, written for a voter.** Read the bill before calling,
-then write them.
-
-- `headline`: one short line, at most 120 characters, written like a neutral news headline: lead
-  with a verb that says what the bill does, e.g. "Bans buying soda and candy with SNAP benefits",
-  with no loaded or promotional words. Plain text, no markdown, no trailing period needed. Never
-  claim passage or an outcome. When the bill row's `headline` field has text of at most 120
-  characters, pass it; when it is `null`, write your own.
-- `summary`: say what the bill does, who it affects, and where it stands as recorded.
-- Base both on `get_latest_bill_document` text. When the text could not be read, say so in the
-  summary rather than guess, and write the headline from the official title alone, not from subject
-  tags, even when it then says little about what the bill does.
-- Never infer passage or an outcome; state the recorded `status`.
-- Plain prose only. The card renders both as text, so markdown does not render.
-- The card labels the summary "Summary · your AI assistant".
-
-**"Show HB 314 … with show_bill" requests.** Tapping a bill in the `search_bills` results card, a
-vote in the `show_person_record` card, or a sponsored bill's "Show in the conversation" button
-posts a user turn: `Show HB 314 (bill id <uuid>) with show_bill. First read its text with
-get_latest_bill_document, and pass a short plain-language headline as headline and a
-plain-language summary for a voter as summary: what it does, who it affects, and where it
-stands.` Handle it in order: read the text with `get_latest_bill_document`, then
-call `show_bill` with that `id`, your `headline`, and your `summary`. A short chat answer is
-optional.
+**Write the `headline` and `summary`, and answer a "Show HB 314 … with show_bill" turn, under the
+rules in `SKILL.md` under Cards.** The card labels the summary "Summary · your AI assistant".
 
 ### `get_latest_bill_document`
 

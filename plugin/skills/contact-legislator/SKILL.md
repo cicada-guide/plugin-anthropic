@@ -104,8 +104,8 @@ Contact details and term dates are absent for most officials. Say so plainly, ne
 address or phone number from a pattern, and do not search the web for them unless the user asks.
 Do not offer to search either: end on what the record holds.
 
-Pass each contact value on as recorded. Never judge from an address's domain or form whether it is
-official, personal, or current, and never say what another site lists or should list, or that a
+Pass each contact value on as recorded, and do not infer from its domain or form whether it is
+official, personal, or current. Never say what another site lists or should list, or that a
 recorded page is where to find a missing detail: neither came from a tool. Every claim about the
 legislator comes from a cicada-guide tool result in this conversation, so add no role, party
 office, biography, or news from general knowledge or web search, and do not offer to look up
@@ -121,6 +121,27 @@ For how they voted, point to `show_person_record` with the same `id`, or `/votin
 Calls to the server are rate limited to 600 a minute. Past that a call fails with `Rate limit
 exceeded. Retry in 60 seconds.` Tell the user the rate limit was hit and that you will resume after
 a minute. Wait a full minute before the next call rather than retrying straight away.
+
+## Example
+
+Request: `/contact-legislator <Surname>`, naming no state or chamber.
+
+1. `search_people` with `name: "<Surname>"` returns two people.
+2. `get_person_votes` with each `people_id`: read where each voted from `bill.division_id`
+   (resolved with `list_states`) and the dates of their votes.
+3. Reply with the candidates and a question, and no card yet:
+
+   ```text
+   Two legislators named <Surname> are on record:
+   1. <Full name A> (<party>), recorded votes on <State A> bills, <year>–<year>
+   2. <Full name B> (<party>), recorded votes on <State B> bills, <year>–<year>
+   Which one do you mean?
+   ```
+
+4. Once the user picks one, call `show_official` with that `id`. When its text reads `No email,
+   website or phone number is on record.`, the reply gives the seat as the seat line states it and
+   says no email, phone number, or website is on record. It guesses no address, names no other
+   site, and offers no web search.
 
 ## Constraints
 

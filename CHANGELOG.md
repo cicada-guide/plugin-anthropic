@@ -24,6 +24,12 @@ plugin's guidance, including updates made to match what the server returns.
 
 ### Changed
 
+- `/cicada-guide:contact-legislator` and `/cicada-guide:research-legislation` each end with a short
+  worked example: a request, the calls in order, and what the reply says and leaves out. The rule
+  for passing contact values on as recorded is reworded with the same meaning in every entry point
+  that carries it, and the `get-legislation` references point to its **Cards** section for the
+  `show_bill` headline and summary rules, card show-bill requests and card selection updates
+  instead of repeating them.
 - **The plugin moved to `plugin/`.** The marketplace entry's `source` is now `"./plugin"`, and the
   manifest, `.mcp.json`, skills, agents and icon live in that folder, which holds nothing else.
   Installs through `/plugin marketplace add cicada-guide/plugin-anthropic` pick it up on update
