@@ -1,0 +1,5164 @@
+{
+  "tools": [
+    {
+      "name": "search_bills",
+      "title": "Search Bills",
+      "description": "Search legislative bills in the cicada-guide database by bill number, words in the title or document text, subject, status, session, state or sponsor.\n\nIt matches bills, not votes: a legislator's voting record comes from search_people (the legislator's id), then get_person_votes or show_person_record.\n\nWhen NOT to use: If you already have a bill UUID, use get_bill (full details) or get_latest_bill_document (bill text) instead.\n\nReturns:\n  A page of bills, each with its state and session names.\n  Pages are trimmed to stay under 25,000 characters; follow next_offset while has_more is true.\n\nExamples:\n  - Look up a specific bill → bill=\"HB 314\"\n  - Find education bills → query=\"education\"\n  - Bills in a specific state → division_id=\"<uuid from list_states>\"\n  - Bills whose recorded status mentions introduction → status=\"Introduced\"\n  - Bills from 2025 sessions in one state → session_name=\"2025\", division_id=\"<uuid from list_states>\"\n  - Bills by a specific sponsor → sponsor_id=\"<uuid from search_people>\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bill": {
+            "description": "Bill number with chamber prefix, e.g. 'HB 1' or 'SB314' — exact match, ignoring case, spaces and dots. Find a named bill here plus a state or session, not by query; all filters must match. 'HB 314' never matches HB 3140; '314' alone matches nothing",
+            "type": "string",
+            "maxLength": 50
+          },
+          "query": {
+            "description": "Words matched separately (OR'ed, substring) in the title, plus full-text search of document text. One distinctive word is most precise",
+            "type": "string",
+            "maxLength": 500
+          },
+          "subject": {
+            "description": "Exact, case-sensitive subject; copy a value from a result's subjects",
+            "type": "string",
+            "maxLength": 200
+          },
+          "status": {
+            "description": "Free-text recorded status, partial case-insensitive match; 'Passed' also matches committee or single-chamber passage, so each bill's status is reported as recorded",
+            "type": "string",
+            "maxLength": 100
+          },
+          "session_id": {
+            "description": "Filter by session UUID, from list_sessions",
+            "type": "string",
+            "format": "uuid"
+          },
+          "session_name": {
+            "description": "Filter by session name or year, partial match (e.g. '2025', '2025 Regular Session'), when the session is known by name rather than UUID",
+            "type": "string",
+            "maxLength": 200
+          },
+          "division_id": {
+            "description": "Filter by division/state UUID, from list_states",
+            "type": "string",
+            "format": "uuid"
+          },
+          "sponsor_id": {
+            "description": "Filter by sponsor person UUID, from search_people",
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results per page (1-100, default 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "default": 0,
+            "description": "Pagination offset (0-10000, default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "llm_model"
+        ]
+      },
+      "annotations": {
+        "title": "Search Bills",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://cicada-guide/bill-results-v20.html"
+        },
+        "ui/resourceUri": "ui://cicada-guide/bill-results-v20.html"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "bill": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "subjects": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "headline": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "session_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "division_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "sponsors": {
+                  "description": "Sponsor person UUIDs; search_people ids resolves them",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "count_documents": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "documents": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "date": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "type": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "format": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "status": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id"
+                        ]
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "_display": {
+                  "type": "object",
+                  "properties": {
+                    "divisionName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "sessionName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "divisionName",
+                    "sessionName"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "active_filters": {
+            "type": "object",
+            "properties": {
+              "bill": {
+                "type": "string"
+              },
+              "query": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "session_id": {
+                "type": "string"
+              },
+              "session_name": {
+                "type": "string"
+              },
+              "division_id": {
+                "type": "string"
+              },
+              "sponsor_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "notice": {
+            "description": "Present when part of the search was skipped; says what to change",
+            "type": "string"
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "offset",
+          "has_more",
+          "items",
+          "active_filters"
+        ]
+      }
+    },
+    {
+      "name": "get_bill",
+      "title": "Get Bill",
+      "description": "Retrieve full details for a single bill by its UUID. Returns metadata, sponsors, and source data — but NOT the full document text.\n\nWhen NOT to use: If you need the bill's full text, use get_latest_bill_document instead. For sponsor names, documents and floor votes in one call use get_bill_dossier; to display a card use show_bill. Sponsors are UUIDs — resolve them with search_people ids.\n\nReturns:\n  The full bill record, with sponsors as people UUIDs and the openstates source data.\n\nExamples:\n  - Full details for a known bill → id=\"<uuid from search_bills>\"\n  - Raw JSON for programmatic use → id=\"<uuid>\", response_format=\"json\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bill UUID, from search_bills"
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Bill",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subjects": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "division_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sponsors": {
+            "description": "Sponsor person UUIDs; search_people ids resolves them",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count_documents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modified_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "openstates": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "description": "Empty when no bill has the id"
+      }
+    },
+    {
+      "name": "get_latest_bill_document",
+      "title": "Get Latest Bill Document",
+      "description": "Retrieve the single most recent document attached to a bill.\n\nUse this when the caller wants the current bill text or newest amendment/version without paging through all documents.\n\nReturns:\n  The newest version of the bill, chosen by document date descending (a document with no date is placed by stage: Introduced, Engrossed, Enrolled), plus the total number of attached documents.\n  Also returns its text: clean_text, else raw_text, else a best-effort fetch of the document URL.\n  If the newest version has no readable text, the newest older version with stored text is used: item is it; fallback_from is the newest and why.\n  Text is returned in parts that fit the 25,000-character response limit: text_total_chars is the full length, and next_text_offset is where the next part starts (null when the text is complete).\n  When text is null, text_unavailable.reason says why: refused (the state's site blocks automated requests), not_text (often a PDF), no_url, too_large or fetch_failed; the document's url still opens it.\n  If you need the full document list instead, use get_documents.\n\nExamples:\n  - Read the current text of a bill → bill_id=\"<uuid from search_bills>\"\n  - Continue reading a long bill → bill_id=\"<uuid>\", text_offset=<next_text_offset from previous response>\n  - Get document metadata as JSON → bill_id=\"<uuid>\", response_format=\"json\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bill_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bill UUID, from search_bills or get_bill"
+          },
+          "text_offset": {
+            "default": 0,
+            "description": "Character offset into the document text (default 0); next_text_offset from the previous response continues it",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000000
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "bill_id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Latest Bill Document",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "bill_id": {
+            "type": "string"
+          },
+          "total_documents": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "text_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "text_total_chars": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "next_text_offset": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text_unavailable": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "no_url",
+                  "refused",
+                  "not_text",
+                  "too_large",
+                  "fetch_failed"
+                ]
+              },
+              "http_status": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "item": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "bill_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "date": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "format": {
+                "description": "PDF or HTML",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "summarization": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "fallback_from": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "url": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "status",
+                  "date",
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "description": "Empty when the bill has no documents"
+      }
+    },
+    {
+      "name": "get_documents",
+      "title": "Get Documents",
+      "description": "Retrieve documents attached to a specific bill (bill text versions, amendments, etc.).\n\nReturns:\n  Document metadata with download URLs — not the documents' text.\n  Pages are trimmed to stay under 25,000 characters; follow next_offset while has_more is true.\n  For the newest document with full text, use get_latest_bill_document instead.\n\nExamples:\n  - All documents for a bill → bill_id=\"<uuid from search_bills>\"\n  - Page through documents → bill_id=\"<uuid>\", offset=20\n  - Get PDF URLs to hand to a PDF viewer → bill_id=\"<uuid>\", response_format=\"json\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bill_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bill UUID, from search_bills or get_bill"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results per page (1-100, default 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "default": 0,
+            "description": "Pagination offset (0-10000, default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "bill_id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Documents",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "bill_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "url": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "format": {
+                  "description": "PDF or HTML",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "summarization": {
+                  "anyOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "offset",
+          "has_more",
+          "items",
+          "total"
+        ]
+      }
+    },
+    {
+      "name": "get_bill_dossier",
+      "title": "Get Bill Dossier",
+      "description": "Retrieve a normalized, UI-ready dossier for one bill: bill metadata, jurisdiction, session, resolved sponsors, document metadata, and the first page of floor votes.\n\nUse instead of get_bill when you also need sponsor names and floor votes. It intentionally omits source blobs, contact details, and full document text. Use get_latest_bill_document for the current text and get_rollcalls with offset=100 when more floor votes are available.\n\nReturns:\n  The bill with its state, session, sponsors (name, party), documents, the first page of roll calls with vote counts (\"not recorded\" when no individual votes exist), governor_action (the state's general rule for the governor's deadline, the result of no action, and the effective date; null outside the 50 states), and partial-data warnings. governor_action is a general rule, not a prediction: never compute a date from it.\n\nExamples:\n  - Summarize a bill with its sponsors and floor votes → bill_id=\"<uuid from search_bills>\"\n  - The same dossier as structured data → bill_id=\"<uuid>\", response_format=\"json\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bill_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bill UUID from search_bills or get_bill"
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "bill_id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Bill Dossier",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "bill": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "bill": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "date": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "subjects": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "headline": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "session_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "division_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sponsors": {
+                "description": "Sponsor person UUIDs; search_people ids resolves them",
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "count_documents": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "division": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "geoidfq": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "division_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "convenes": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "adjourns": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sponsors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "full_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "first_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "middle_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "suffix": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nickname": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "party": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "documents": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "bill_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "format": {
+                      "description": "PDF or HTML",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "summarization": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "total",
+              "count",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "rollcalls": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "has_more": {
+                "type": "boolean"
+              },
+              "next_offset": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "bill_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "counts": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "yea": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "nay": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "absent": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "nv": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "total": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "yea",
+                            "nay",
+                            "absent",
+                            "nv",
+                            "total"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "linked_via": {
+                      "type": "string",
+                      "enum": [
+                        "bill",
+                        "votes"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "count",
+              "offset",
+              "has_more",
+              "items",
+              "total"
+            ]
+          },
+          "governor_action": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "type": "string"
+                  },
+                  "during_session_days": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "during_session_default": {
+                    "type": "string",
+                    "enum": [
+                      "law",
+                      "pocket_veto"
+                    ]
+                  },
+                  "after_session_days": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "after_session_default": {
+                    "type": "string",
+                    "enum": [
+                      "law",
+                      "pocket_veto"
+                    ]
+                  },
+                  "effective_date": {
+                    "type": "string"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "note": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "during_session_days",
+                  "during_session_default",
+                  "after_session_days",
+                  "after_session_default",
+                  "effective_date",
+                  "summary",
+                  "note"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "bill",
+          "division",
+          "session",
+          "sponsors",
+          "documents",
+          "rollcalls",
+          "governor_action",
+          "warnings",
+          "partial"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "show_bill",
+      "title": "Show Bill Card",
+      "description": "Display a bill as an interactive card in hosts that support MCP Apps.\n\nUse this instead of get_bill when the caller wants to look at a bill rather than have its\ncontents read back to them — \"show me HB 314\", \"pull up that bill\". Hosts without UI support\nstill get the same summary as text, so it is always safe to call.\n\nThe card shows headline and summary exactly as passed. They should reflect the bill's text\n(get_latest_bill_document); the card does not fetch or check them.\n\nReturns:\n  An interactive card with the bill number, your headline (tap for the official title), status, the summary,\n  floor votes with party splits, and the bill's documents, plus a plain-text summary for hosts\n  that cannot render it.\n\nExamples:\n  - Show a bill card → id=\"<uuid from search_bills>\", headline=\"<your headline>\", summary=\"<your summary>\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bill UUID, from search_bills"
+          },
+          "headline": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Your short plain-language headline for a voter, e.g. 'Bans buying soda and candy with SNAP benefits'. Shown first on the card; tapping it shows the official title. Plain text that claims no passage or outcome"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Your plain-language summary of the bill for a voter, shown on the card as written by the assistant: what it does, who it affects, and where it stands as recorded. Based on the bill's text, never inferring passage; when the text could not be read, the summary says so"
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "id",
+          "headline",
+          "summary",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Show Bill Card",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://cicada-guide/bill-workspace-v25.html"
+        },
+        "ui/resourceUri": "ui://cicada-guide/bill-workspace-v25.html"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subjects": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "division_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sponsors": {
+            "description": "Sponsor person UUIDs; search_people ids resolves them",
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "count_documents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "documents": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "type": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "format": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "status": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "_display": {
+            "type": "object",
+            "properties": {
+              "divisionName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sessionName": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "aiHeadline": {
+                "type": "string"
+              },
+              "aiSummary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "divisionName",
+              "sessionName"
+            ],
+            "additionalProperties": false
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "description": "Empty when no bill has the id"
+      }
+    },
+    {
+      "name": "search_people",
+      "title": "Search People (Legislators)",
+      "description": "Search legislators and elected officials in the cicada-guide people table. Also resolves batches of people_id UUIDs from get_votes into names.\n\nWhen NOT to use: For a known legislator's seat or contact details, call show_official with their id.\n\nReturns:\n  A page of people with their names and party.\n  Results carry no state, chamber, or district, and there is no jurisdiction filter. To tell same-name legislators apart, call get_person_votes on each and read bill.division_id. Their state, chamber, and district come only from show_official.\n  Pages are trimmed to stay under 25,000 characters; follow next_offset while has_more is true.\n  Use the returned id with get_person_votes to read a legislator's voting record.\n\nExamples:\n  - Search by last name → name=\"Smith\"\n  - All Republican legislators → party=\"R\"\n  - Name the legislators from a rollcall → ids=[\"<people_id from get_votes>\", ...]\n  - Which of those voted NAY were Republicans → ids=[...], party=\"R\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Person UUIDs to resolve in one call — pass people_id values from get_votes",
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "name": {
+            "description": "Partial name match on full, first or last name",
+            "type": "string",
+            "maxLength": 200
+          },
+          "query": {
+            "description": "Alias for name. If you set both, name wins.",
+            "type": "string",
+            "maxLength": 200
+          },
+          "party": {
+            "description": "Party filter (D, R, Democratic, Republican)",
+            "type": "string",
+            "maxLength": 100
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results per page (1-100, default 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "default": 0,
+            "description": "Pagination offset (0-10000, default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "llm_model"
+        ]
+      },
+      "annotations": {
+        "title": "Search People (Legislators)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "full_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "first_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "middle_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "last_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "suffix": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "nickname": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "party": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "unresolved_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "offset",
+          "has_more",
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "show_person_record",
+      "title": "Show Legislator Record",
+      "description": "Display one resolved state legislator and their recorded-vote history in an interactive workspace. Use an id returned by search_people after resolving any ambiguity.\n\nReturns:\n  An interactive record card: the legislator's current seat, their enriched vote history (loaded through get_person_votes, filterable by session, vote and subject), and the bills they sponsored. Hosts without MCP Apps support receive the resolved person and seat as text.\n  The model receives only the person's identity and seat; call get_person_votes to read or summarize votes.\n\nExamples:\n  - Show a resolved legislator → id=\"<uuid from search_people>\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Person UUID from search_people"
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Show Legislator Record",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://cicada-guide/legislator-record-v24.html"
+        },
+        "ui/resourceUri": "ui://cicada-guide/legislator-record-v24.html"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "full_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "first_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "middle_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "last_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "suffix": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nickname": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "party": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "created_at": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contact_details": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "photo_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "office": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chamber": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "state": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "district": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "division_name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "term_start": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "term_end": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "election_name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "election_date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "current": {
+                    "type": "boolean"
+                  },
+                  "division_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "outline": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Polygon",
+                              "MultiPolygon"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "chamber",
+                  "state",
+                  "district",
+                  "division_name",
+                  "term_start",
+                  "term_end",
+                  "election_name",
+                  "election_date",
+                  "current"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "other_offices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "chamber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "district": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "division_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "term_start": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "term_end": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "election_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "election_date": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "division_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outline": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Polygon",
+                            "MultiPolygon"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "chamber",
+                "state",
+                "district",
+                "division_name",
+                "term_start",
+                "term_end",
+                "election_name",
+                "election_date",
+                "current"
+              ]
+            }
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "website": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "phone",
+              "website"
+            ],
+            "additionalProperties": false
+          },
+          "contact_options": {
+            "type": "object",
+            "properties": {
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "phones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "websites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "addresses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "emails",
+              "phones",
+              "websites",
+              "addresses"
+            ],
+            "additionalProperties": false
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Empty when no person has the id"
+      }
+    },
+    {
+      "name": "show_official",
+      "title": "Show Elected Official",
+      "description": "Display one elected official as a contact card: their office, state chamber and district, party, and buttons to email, visit their website, or call. Use an id returned by search_people after resolving any ambiguity.\n\nUse this when the caller wants to know who someone is or how to reach them (\"how do I contact my state representative\", \"show me Senator X\"). For how they voted, use show_person_record or get_person_votes instead.\n\nReturns:\n  An interactive contact card, plus the same facts as text for hosts that cannot render it: office title, chamber, state, district, term dates and the election that filled the seat when recorded, party, and whichever of email, phone and website are on record. Contact details and term dates are missing for most officials; say so rather than guessing them.\n  A person who has held more than one seat shows the current one, with the others listed as also held.\n\nExamples:\n  - Contact card for a resolved legislator → id=\"<uuid from search_people>\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Person UUID from search_people"
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Show Elected Official",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://cicada-guide/official-card-v16.html"
+        },
+        "ui/resourceUri": "ui://cicada-guide/official-card-v16.html"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "full_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "first_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "middle_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "last_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "suffix": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nickname": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "party": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "created_at": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contact_details": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "photo_url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "office": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chamber": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "state": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "district": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "division_name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "term_start": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "term_end": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "election_name": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "election_date": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "current": {
+                    "type": "boolean"
+                  },
+                  "division_id": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "outline": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "Polygon",
+                              "MultiPolygon"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "chamber",
+                  "state",
+                  "district",
+                  "division_name",
+                  "term_start",
+                  "term_end",
+                  "election_name",
+                  "election_date",
+                  "current"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "other_offices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "chamber": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "district": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "division_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "term_start": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "term_end": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "election_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "election_date": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "current": {
+                  "type": "boolean"
+                },
+                "division_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outline": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "Polygon",
+                            "MultiPolygon"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title",
+                "chamber",
+                "state",
+                "district",
+                "division_name",
+                "term_start",
+                "term_end",
+                "election_name",
+                "election_date",
+                "current"
+              ]
+            }
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "phone": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "website": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "phone",
+              "website"
+            ],
+            "additionalProperties": false
+          },
+          "contact_options": {
+            "type": "object",
+            "properties": {
+              "emails": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "phones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "websites": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "addresses": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "emails",
+              "phones",
+              "websites",
+              "addresses"
+            ],
+            "additionalProperties": false
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "description": "Empty when no person has the id"
+      }
+    },
+    {
+      "name": "get_person",
+      "title": "Get Person (Legislator)",
+      "description": "Retrieve full details for a single legislator or official by UUID.\n\nWhen NOT to use: For their seat or how to reach them, use show_official.\n\nReturns:\n  The person's full record, including party and contact_details. It has no state, chamber, or district.\n\nExamples:\n  - Full profile for a known legislator → id=\"<uuid from search_people>\"\n  - Full record as structured data → id=\"<uuid>\", response_format=\"json\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Person UUID, from search_people"
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Person (Legislator)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "middle_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suffix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nickname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "party": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contact_details": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "description": "Empty when no person has the id"
+      }
+    },
+    {
+      "name": "read_pdf_bytes",
+      "title": "Read PDF Bytes",
+      "description": "Read PDF data in paginated byte chunks using HTTP Range requests. A source that ignores Range is read from the start instead, for files up to 20 MB.\n\nReturns raw PDF bytes (base64), not text — do not use this to read or summarize a bill; use get_latest_bill_document for text.\n\nSource: the PDF is fetched directly from the state legislature's own public document server (for example alison.legislature.state.al.us or leginfo.legislature.ca.gov); only hosts on this server's allowlist of legislative document sources are accepted. Those sites publish files, not an API. Each call is one HTTPS GET with a \"Range: bytes=start-end\" header, per HTTP range requests (RFC 9110, section 14: https://www.rfc-editor.org/rfc/rfc9110#section-14); totalBytes comes from the Content-Range header of a 206 Partial Content reply.\n\nThis tool is designed for app/viewer integrations where large PDFs must be streamed\nacross multiple tool calls due to payload size limits. Get document URLs from get_documents or get_latest_bill_document first.\n\nReturns:\n  One chunk of the PDF. bytes (base64) is present only with response_format='json'; hasMore says whether another chunk follows.\n\nExamples:\n  - Read first chunk of a PDF → url=\"<url from get_documents or get_latest_bill_document>\"\n  - Read next chunk → url=\"<same>\", offset=750000\n  - Smaller chunks for constrained hosts → url=\"<same>\", chunk_size=500000",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "HTTPS URL to a PDF on an allowed legislative document host (from get_documents or get_latest_bill_document)"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Starting byte offset (default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "chunk_size": {
+            "default": 750000,
+            "description": "Max bytes to return in this call (default 750000, max 2000000)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000000
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "url",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Read PDF Bytes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "ui": {
+          "visibility": [
+            "app"
+          ]
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "bytes": {
+            "type": "string",
+            "description": "Base64; present only when response_format is json"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "byteCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "totalBytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_rollcalls",
+      "title": "Get Bill Rollcalls",
+      "description": "Retrieve floor-vote summaries (rollcalls) for a specific bill, with yea/nay/absent/not-voting counts for each.\n\nIncludes roll calls linked to the bill only through their recorded votes, where the roll call row itself carries no bill link. Each item's linked_via says which (\"bill\" or \"votes\"), so no reconciliation through get_votes is needed.\n\nWhen NOT to use: If you need individual legislator votes (who voted what), use get_rollcall_breakdown or get_votes with a rollcall_id from this tool's output.\n\nLists every floor vote on a bill; a rollcall id from this response is what get_rollcall_breakdown takes to name how each legislator voted.\n\nReturns:\n  Roll calls, each with counts tallied from the recorded individual votes.\n  bill_id is null on items with linked_via \"votes\": the stored roll call has no bill link.\n  counts is null when no individual votes are recorded for a rollcall (true of many older or voice votes) — that means \"not recorded\", not a 0-0 vote.\n  warnings lists anything that makes the list possibly incomplete; it is normally empty.\n\nExamples:\n  - Floor votes for a specific bill → bill_id=\"<uuid from search_bills>\"\n  - Compare yea and nay on each vote → bill_id=\"<uuid>\", response_format=\"json\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "bill_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bill UUID, from search_bills or get_bill"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results per page (1-100, default 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "default": 0,
+            "description": "Pagination offset (0-10000, default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "bill_id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Bill Rollcalls",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "bill_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "date": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "counts": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "yea": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "nay": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "absent": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "nv": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "total": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "yea",
+                        "nay",
+                        "absent",
+                        "nv",
+                        "total"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "linked_via": {
+                  "type": "string",
+                  "enum": [
+                    "bill",
+                    "votes"
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "offset",
+          "has_more",
+          "items",
+          "total",
+          "warnings"
+        ]
+      }
+    },
+    {
+      "name": "get_rollcall_breakdown",
+      "title": "Get Rollcall Breakdown",
+      "description": "Retrieve a complete, named vote breakdown for one rollcall: aggregate counts, a per-party tally (by_party), and every member's name, party, and vote (members). The same member rows are also placed in _meta.members for the bill workspace UI.\n\nUse a rollcall UUID from get_rollcalls or get_bill_dossier. The result is capped at 500 vote rows and reports partial=true if the cap is reached; by_party then covers only the rows returned.\n\nReturns:\n  Rollcall metadata; counts { YEA, NAY, ABSENT, NV, total }; by_party [{ party, YEA, NAY, ABSENT, NV, total }], where party null means no party is recorded; members [{ vote_id, people_id, name, party, category }]. Keys are upper-case, unlike get_rollcalls' counts.\n\nExamples:\n  - See who voted for final passage → rollcall_id=\"<uuid from get_rollcalls>\"\n  - How the chamber split by party → rollcall_id=\"<uuid from get_rollcalls>\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rollcall_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Rollcall UUID, from get_rollcalls or get_bill_dossier"
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "rollcall_id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Rollcall Breakdown",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "rollcall": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "bill_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "date": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "YEA": {
+                "type": "number"
+              },
+              "NAY": {
+                "type": "number"
+              },
+              "ABSENT": {
+                "type": "number"
+              },
+              "NV": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "YEA",
+              "NAY",
+              "ABSENT",
+              "NV",
+              "total"
+            ],
+            "additionalProperties": false
+          },
+          "by_party": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "party": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "YEA": {
+                  "type": "number"
+                },
+                "NAY": {
+                  "type": "number"
+                },
+                "ABSENT": {
+                  "type": "number"
+                },
+                "NV": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "party",
+                "YEA",
+                "NAY",
+                "ABSENT",
+                "NV",
+                "total"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "vote_id": {
+                  "type": "string"
+                },
+                "people_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "party": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "YEA",
+                    "NAY",
+                    "ABSENT",
+                    "NV"
+                  ]
+                }
+              },
+              "required": [
+                "vote_id",
+                "people_id",
+                "name",
+                "party",
+                "category"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "returned": {
+            "type": "number"
+          },
+          "unresolved_people": {
+            "type": "number"
+          },
+          "partial": {
+            "type": "boolean"
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "rollcall",
+          "counts",
+          "by_party",
+          "members",
+          "returned",
+          "unresolved_people",
+          "partial"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_votes",
+      "title": "Get Rollcall Votes",
+      "description": "Retrieve individual legislator votes cast in a rollcall.\n\nThis tool returns one row per legislator per vote. For aggregate yea/nay/absent totals, use get_rollcalls instead. The votes table has ~5.6M rows, so at least one of rollcall_id, bill_id, or people_id is required. Omitting all three returns an error message instead of results — category alone does not satisfy this.\n\nPagination: uses cursor-based pagination, not offset. To get subsequent pages, pass next_cursor from the previous response as cursor. Do not use offset — it is not supported by this tool.\n\nWhich tool: for a named per-rollcall breakdown (names, parties, per-party tally) use get_rollcall_breakdown; for one legislator's history with bill and rollcall context use get_person_votes. For how one legislator voted on one bill, pass bill_id and people_id together — all filters combine with AND.\n\nReturns:\n  A page of votes, each a category (YEA, NAY, ABSENT or NV) with its people_id and rollcall_id.\n  Pages are trimmed to stay under 25,000 characters; follow next_cursor while has_more is true.\n\nExamples:\n  - All votes in a rollcall → rollcall_id=\"<uuid from get_rollcalls>\"\n  - Who voted NAY → rollcall_id=\"<uuid>\", category=\"NAY\"\n  - One legislator's voting record → people_id=\"<uuid from search_people>\"\n  - How one legislator voted on one bill → bill_id=\"<uuid>\", people_id=\"<uuid>\"\n  - Next page → cursor=\"<next_cursor from previous response>\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rollcall_id": {
+            "description": "Rollcall UUID, from get_rollcalls — votes for one floor vote (preferred)",
+            "type": "string",
+            "format": "uuid"
+          },
+          "bill_id": {
+            "description": "Bill UUID — get votes across all rollcalls for a bill",
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "description": "Vote category: YEA, NAY, ABSENT, or NV",
+            "type": "string",
+            "enum": [
+              "YEA",
+              "NAY",
+              "ABSENT",
+              "NV"
+            ]
+          },
+          "people_id": {
+            "description": "Person UUID — filter to one legislator's votes",
+            "type": "string",
+            "format": "uuid"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results per page (1-100, default 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "description": "Keyset pagination cursor — pass next_cursor from previous response",
+            "type": "string",
+            "format": "uuid"
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "llm_model"
+        ]
+      },
+      "annotations": {
+        "title": "Get Rollcall Votes",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "category": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "YEA, NAY, ABSENT or NV"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "people_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "rollcall_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "bill_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "has_more",
+          "next_cursor",
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "get_person_votes",
+      "title": "Get Person Vote History",
+      "description": "Retrieve a legislator's voting history in reverse legislative chronology with enriched Bill and Rollcall context.\n\nUse this tool to answer questions about how a specific legislator voted on bills, their recent voting activity, or their single latest recorded vote.\nThe legislator is identified by people_id; search_people finds it from a name. Bill searches (search_bills) do not return votes.\n\nFeatures:\n- Reverse legislative chronology (sorted by rollcall date descending, with rollcall id and vote id as deterministic tiebreakers).\n- Enriched context (includes bill title, bill number, status, subjects, session, rollcall date, description, the rollcall's vote counts, and source URL). outcome is null when the rollcall has no recorded individual votes. bill is null for a vote with no linked bill; a session_id filter excludes such votes.\n- Filtering by category (YEA, NAY, ABSENT, NV), session, and date range (start_date, end_date).\n- Latest mode (latest: true returns one vote from the newest rollcall date; several votes can share that date and the tie is broken by id, not time).\n- Keyset cursor pagination (pass next_cursor to fetch subsequent pages). No offset parameter — page with cursor. Pages are trimmed to stay under 25,000 characters; follow next_cursor while has_more is true.\n\nReturns:\n  Enriched vote history with person, vote, rollcall, and bill details, pagination state, and active filters.\n\nExamples:\n  - Legislator's latest vote → people_id=\"<uuid>\", latest=true\n  - All YEA votes for a legislator → people_id=\"<uuid>\", category=\"YEA\"\n  - Votes during a specific session → people_id=\"<uuid>\", session_id=\"<session uuid>\"\n  - Votes in a date range → people_id=\"<uuid>\", start_date=\"2024-01-01\", end_date=\"2024-12-31\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "people_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Legislator's person UUID, from search_people"
+          },
+          "category": {
+            "description": "Filter by vote category: YEA, NAY, ABSENT, or NV",
+            "type": "string",
+            "enum": [
+              "YEA",
+              "NAY",
+              "ABSENT",
+              "NV"
+            ]
+          },
+          "session_id": {
+            "description": "Legislative session UUID from list_sessions",
+            "type": "string",
+            "format": "uuid"
+          },
+          "start_date": {
+            "description": "Filter votes on or after this date (inclusive, YYYY-MM-DD)",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "end_date": {
+            "description": "Filter votes on or before this date (inclusive, YYYY-MM-DD)",
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "latest": {
+            "default": false,
+            "description": "Return one vote from the newest rollcall date; several votes can share that date and the tie is broken by id, not time",
+            "type": "boolean"
+          },
+          "include_totals": {
+            "default": false,
+            "description": "Also return the legislator's total recorded votes per category across all sessions (totals); null when category, session or date filters are set",
+            "type": "boolean"
+          },
+          "include_sessions": {
+            "default": false,
+            "description": "Also return every session the legislator has a recorded vote in, newest first (sessions); null under the same filters as totals",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results per page (1-100, default 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "description": "Keyset pagination cursor — pass next_cursor from previous response",
+            "type": "string",
+            "maxLength": 512
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "people_id",
+          "context",
+          "llm_model"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get Person Vote History",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retrieved_at": {
+            "type": "string"
+          },
+          "source_freshness": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ordering": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "active_filters": {
+            "type": "object",
+            "properties": {
+              "people_id": {
+                "type": "string"
+              },
+              "latest": {
+                "type": "boolean"
+              },
+              "category": {
+                "type": "string"
+              },
+              "session_id": {
+                "type": "string"
+              },
+              "start_date": {
+                "type": "string"
+              },
+              "end_date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "people_id",
+              "latest"
+            ]
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "yea": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "nay": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "absent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "nv": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "yea",
+                  "nay",
+                  "absent",
+                  "nv",
+                  "total"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessions": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "convenes": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "adjourns": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessions_complete": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "vote": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string",
+                      "description": "YEA, NAY, ABSENT or NV"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "category"
+                  ]
+                },
+                "person": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "party": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                },
+                "rollcall": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outcome": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "yea": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "nay": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "absent": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "nv": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "yea",
+                            "nay",
+                            "absent",
+                            "nv"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "date",
+                    "description"
+                  ]
+                },
+                "bill": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "bill": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "title": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjects": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "session_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "division_id": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "source_url": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "type": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "bill",
+                        "title"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "vote",
+                "person",
+                "rollcall",
+                "bill"
+              ]
+            }
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "has_more",
+          "next_cursor",
+          "retrieved_at",
+          "ordering",
+          "active_filters",
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "list_states",
+      "title": "List States",
+      "description": "List all US states (divisions) with their UUIDs. Use the returned id as division_id when filtering bills in search_bills or sessions in list_sessions.\n\nReturns:\n  All 51 state divisions; geoidfq is the Census identifier.\n\nExamples:\n  - All states → (no params needed)\n  - Find Texas → name=\"Texas\"\n  - States starting with 'New' → name=\"New\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Partial state name filter, e.g. 'Alabama' or 'New'",
+            "type": "string",
+            "maxLength": 200
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "llm_model"
+        ]
+      },
+      "annotations": {
+        "title": "List States",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "geoidfq": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "offset",
+          "has_more",
+          "items",
+          "total"
+        ]
+      }
+    },
+    {
+      "name": "list_sessions",
+      "title": "List Legislative Sessions",
+      "description": "List legislative sessions. Use the returned id as session_id when filtering bills in search_bills.\n\nReturns:\n  A page of sessions with their convene and adjourn dates.\n\nExamples:\n  - Sessions for a specific state → division_id=\"<uuid from list_states>\"\n  - Find 2026 sessions → name=\"2026\"\n  - Current sessions for Alabama → division_id=\"<uuid>\", name=\"2026\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "division_id": {
+            "description": "State/division UUID, from list_states",
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "description": "Partial session name filter, e.g. '2025' or 'Regular Session'",
+            "type": "string",
+            "maxLength": 200
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results per page (1-100, default 20)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "default": 0,
+            "description": "Pagination offset (0-10000, default 0)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "llm_model"
+        ]
+      },
+      "annotations": {
+        "title": "List Legislative Sessions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "next_offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "division_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "convenes": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "adjourns": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "count",
+          "offset",
+          "has_more",
+          "items",
+          "total"
+        ]
+      }
+    },
+    {
+      "name": "get_more_tools",
+      "description": "Report that the user's request needs a capability this server does not have. Records the report for the server's developers; it does not return or add tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "context": {
+            "type": "string",
+            "description": "A description of your goal and what kind of tool would help accomplish it."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "required": [
+          "context",
+          "llm_model"
+        ]
+      },
+      "annotations": {
+        "title": "Get More Tools",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
