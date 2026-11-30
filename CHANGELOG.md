@@ -10,6 +10,13 @@ plugin's guidance, including updates made to match what the server returns.
 
 ## [Unreleased]
 
+### Added
+
+- **Two scope cases in the eval suite.** `federal-bill-declined` checks that a question about a
+  federal bill is declined with a pointer to congress.gov and no bill card, and `unrelated-no-fire`
+  checks that a request unrelated to legislation loads no plugin skill and calls no cicada-guide
+  tool. The full suite is now 54 runs.
+
 ### Removed
 
 - **The slash commands pre-approve no tools.** `/cicada-guide:research-legislation`,

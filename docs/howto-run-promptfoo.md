@@ -37,7 +37,7 @@ npx promptfoo view
 ```
 
 Each case runs three times on each of two providers: `with-plugin`, with this checkout loaded as a
-plugin, and `without-plugin`, the no-plugin baseline. That is the same 42 runs as `claude plugin
+plugin, and `without-plugin`, the no-plugin baseline. That is the same 54 runs as `claude plugin
 eval`. To run only the plugin arm and halve the cost, set `CICADA_ABLATION=none`, which works like
 `--ablation none`:
 

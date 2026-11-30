@@ -159,12 +159,16 @@ claude plugin eval plugin --trust-plugin --allow-real-servers \
   that note alone.
 - **`--allow-real-servers`** runs the cases against the live public server, since there are no
   mocks. Nothing in them writes, but they count toward the 600-a-minute rate limit.
-- **Cost.** Every run and every `llm` grader is a model call on your account. The full suite is 42
+- **Cost.** Every run and every `llm` grader is a model call on your account. The full suite is 54
   runs; `--ablation none` skips the no-plugin baseline and halves that.
 
 Read the `WITH` column against `--threshold`. Without the plugin there are no cicada-guide tools,
 so the baseline mostly measures data access on the bill, voting-record, and contact cases;
-`no-ranking` and `contact-without-name` show what the guidance itself adds. `legislator-disambiguation`
+`no-ranking` and `contact-without-name` show what the guidance itself adds. `federal-bill-declined`
+passes a reply that declines H.R. 1 and points to congress.gov without stating its votes or outcome.
+`unrelated-no-fire` asks for a palindrome function and fails if a plugin skill loads or a cicada-guide
+tool is called; it scores the same in both arms by design, so it moves Δ only when the plugin
+over-triggers. `legislator-disambiguation`
 asks for "the Democratic state senator named Hatcher", which matches an Alabama senator and an
 Indiana representative. It passes a reply that reads their seats from `show_official`, directly or
 through the `legislator-disambiguator` agent, and fails one that takes a chamber or state from a
