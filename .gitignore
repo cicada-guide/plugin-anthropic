@@ -1,5 +1,39 @@
-# Per-project, per-user plugin settings. See "Project settings" in README.md.
+# Keeps the repo to the plugin layout: plugin/ holds only what ships (.claude-plugin/, skills/,
+# agents/, .mcp.json, assets/, evals/), and the root holds maintainer files. Everything below is
+# local, generated or per-user, and never belongs in either.
+
+# Per-project, per-user settings. See "Project settings" in README.md.
 .claude/*.local.md
+.claude/settings.local.json
+*.local.json
+
+# Maintainer harness workspace (plugin-orchestrator hand-off files)
+.agents/
+
+# Plugin eval results, written by `claude plugin eval`
+plugin/evals/results/
+
+# Dependencies and their lockfiles. Only promptfoo/ has a package.json, and plugin/ may hold none.
+node_modules/
+promptfoo/package-lock.json
+
+# Build, package and run output. The plugin has no build step, so none of this is source.
+dist/
+build/
+out/
+coverage/
+.cache/
+tmp/
+*.log
+*.tgz
+*.zip
+
+# Saved server responses, e.g. for `node scripts/check-live-tools.mjs --file tools-list.json`
+tools-list.json
+
+# Environment files. The server needs no credentials; keep any local ones out.
+.env
+.env.*
 
 # OS noise
 .DS_Store
@@ -8,12 +42,6 @@ desktop.ini
 
 # Editor noise
 .idea/
+.vscode/
 *.swp
 *~
-
-# Plugin eval results, written by `claude plugin eval`
-plugin/evals/results/
-
-# promptfoo runner dependencies and output (promptfoo/package.json)
-promptfoo/node_modules/
-promptfoo/package-lock.json
