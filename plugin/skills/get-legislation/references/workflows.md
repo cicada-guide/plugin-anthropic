@@ -220,25 +220,8 @@ ask.
 { "tool": "show_bill", "arguments": { "id": "<bill uuid>", "headline": "<plain text, at most 120 characters>", "summary": "<plain prose>" } }
 ```
 
-Always pass both `headline` and `summary`: a call without either fails with `-32602`. Write both
-for a voter, from the document text:
-
-- `headline`: 1–120 characters of plain text, written like a neutral news headline: lead with a
-  verb that says what the bill does, e.g. "Bans buying soda and candy with SNAP benefits", with no
-  loaded or promotional words and no claim of passage. No markdown, no trailing period needed.
-  When the bill row's `headline` field has text of at most 120 characters, pass it; when it is
-  `null`, write your own. The card's title plate shows it first; tapping the plate toggles to the
-  official title and back.
-- `summary`: plain prose, with no length cap: what the bill does, who it affects, and where it
-  stands as recorded. The card labels it as written by the AI assistant.
-
-The card renders both as text, so markdown does not render. When the text could not be read, say so in
-the summary rather than guess, and write the headline from the official title alone, not from
-subject tags, even when it then says little about what the bill does. Build the summary only from
-what the tools returned — the title, status, sponsors, and
-recorded votes — and point to the document URL for the text. Never fill it from news coverage, web
-search, or general knowledge, even with a note saying so: the card presents the summary as the
-bill's. Never infer or claim passage or an outcome in either.
+Write the `headline` and `summary`, including when the text could not be read, under the rules in
+`SKILL.md` under **Cards** ("Always pass `show_bill` both a `headline` and a `summary`").
 
 Depending on the host, `show_bill` hands you either its text fallback or its `structuredContent`.
 Neither carries the floor votes or sponsors the card fetches for itself, so take those claims from
@@ -248,12 +231,8 @@ card renders. `show_bill` takes no `response_format`.
 
 ## Show-bill request from a card
 
-Tapping a bill in the `search_bills` results card, a vote in the `show_person_record` card, or a
-sponsored bill's "Show in the conversation" button posts a user turn such as:
-
-```text
-Show HB 314 (bill id <uuid>) with show_bill. First read its text with get_latest_bill_document, and pass a short plain-language headline as headline and a plain-language summary for a voter as summary: what it does, who it affects, and where it stands.
-```
+A card tap posts the `Show HB 314 (bill id <uuid>) with show_bill.` turn quoted in `SKILL.md` under
+**Cards**, which also gives how to answer it. The call sequence:
 
 ```jsonc
 // 1. read every part of the text; when text_source is null, say it could not be read
@@ -263,20 +242,12 @@ Show HB 314 (bill id <uuid>) with show_bill. First read its text with get_latest
 { "tool": "show_bill", "arguments": { "id": "<bill uuid from the turn>", "headline": "<your headline>", "summary": "<your summary>" } }
 ```
 
-Write the headline and summary under the rules above, then call `show_bill`; a short chat answer
-alongside is optional. A summary written from part of a long text says which characters it rests on.
+A summary written from part of a long text says which characters it rests on.
 
 ## React to what the user selected on a card
 
-Selecting a vote, filter, or document on a card sends a model-context update, such as:
-
-- `User is viewing HB 314 votes. Selected floor vote: <description>, <date>.`
-- `User is reading <document> of HB 314.`
-- `User is viewing <name>'s votes, filtered to Yea.`
-
-Updates carry names and numbers, never ids. Map them to ids from earlier results in the
-conversation. Answer "which vote am I looking at" from the latest update, without a tool call. For
-the selected vote's details:
+Selecting a vote, filter, or document on a card sends a model-context update; `SKILL.md` under
+**Cards** quotes them and says how to map their names to ids. For the selected vote's details:
 
 ```jsonc
 // 1. find the roll call: match the update's description and date against the items
@@ -305,10 +276,10 @@ recorded), term, party, and the contact details on record. Depending on the host
 fallback, with one email, phone, and website each, or the `structuredContent`, whose
 `contact_options` lists every email, phone, website, and address. When the text reads `No email,
 website or phone number is on record.`, or every `contact_options` list is empty, say the contact
-details are not on record, never guess one, and do not offer a web search for one. Pass each value
-on as recorded: never judge from its domain or form whether it is official, personal, or current,
-never say what another site lists, and add no role, party office, or news about the person from
-outside the tools. When the seat line has no chamber or district, or `office` is `null`, say they
+details are not on record, never guess one, and do not offer a web search for one. Pass each contact
+value on as recorded, and do not infer from its domain or form whether it is official, personal, or
+current. Never say what another site lists, and add no role, party office, or news about the person
+from outside the tools. When the seat line has no chamber or district, or `office` is `null`, say they
 are not recorded. In a card host the contact buttons are on screen: don't re-list them. For how the
 legislator voted, point to `show_person_record` and read votes through `get_person_votes`.
 
