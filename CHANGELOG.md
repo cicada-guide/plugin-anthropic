@@ -10,6 +10,13 @@ plugin's guidance, including updates made to match what the server returns.
 
 ## [Unreleased]
 
+### Added
+
+- **Two scope cases in the eval suite.** `federal-bill-declined` checks that a question about a
+  federal bill is declined with a pointer to congress.gov and no bill card, and `unrelated-no-fire`
+  checks that a request unrelated to legislation loads no plugin skill and calls no cicada-guide
+  tool. The full suite is now 54 runs.
+
 ### Removed
 
 - **The slash commands pre-approve no tools.** `/cicada-guide:research-legislation`,
@@ -24,6 +31,11 @@ plugin's guidance, including updates made to match what the server returns.
 
 ### Changed
 
+- **Eval graders no longer ask an `llm` judge to read the trace.** The judge sees only the
+  first and last 12 lines, which streamed events fill, so it failed every `bill-brief` and
+  `text-unavailable` headline check without seeing the `show_bill` call. The headline, tally and
+  missing-text checks are now `regex` graders on Claude's own messages, and `seat-from-tool` judges
+  the reply alone, with `reads-seat` still checking that the seat came from `show_official`.
 - `/cicada-guide:contact-legislator` and `/cicada-guide:research-legislation` each end with a short
   worked example: a request, the calls in order, and what the reply says and leaves out. The rule
   for passing contact values on as recorded is reworded with the same meaning in every entry point
