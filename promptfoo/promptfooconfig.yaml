@@ -1,9 +1,9 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
 #
-# Runs the plugin's eval cases (../plugin/evals/) under promptfoo. Setup, cost and how this differs from
-# `claude plugin eval`: docs/howto-run-promptfoo.md.
+# Runs the independent live-server suite (live-cases/) under Promptfoo.
+# The mocked suite lives in ../plugin/evals/ and must use Claude Code.
 
-description: cicada-guide plugin evals
+description: cicada-guide live-server evals
 
 prompts:
   - "{{prompt}}"
@@ -13,7 +13,7 @@ providers:
     label: with-plugin
     config:
       plugin: true
-      # The same grants as `claude plugin eval --allow-tools` in docs/howto-verify-a-change.md.
+      # Grants for the live MCP only.
       allowTools:
         - "mcp__plugin_cicada-guide_guide-public__*"
         - ToolSearch
@@ -37,7 +37,7 @@ defaultTest:
 tests: file://cases.mjs
 
 evaluateOptions:
-  # Each case runs three times per arm, as in `claude plugin eval`. Every run is a full Claude Code
+  # Each live case runs three times per arm. Every run is a full Claude Code
   # session, and all of them share the server's 600-a-minute rate limit, so run one at a time.
   repeat: 3
   maxConcurrency: 1

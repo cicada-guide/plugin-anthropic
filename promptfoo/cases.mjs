@@ -1,17 +1,12 @@
-// Builds promptfoo tests from ../plugin/evals/, so `claude plugin eval` and promptfoo run the same cases
-// and graders and neither copy can drift. Each case becomes one test per arm: `with-plugin` gets
-// every grader, `without-plugin` (the no-plugin baseline) leaves out the ones `claude plugin eval`
-// excludes from a two-arm score.
-//
-// A grader type this file cannot translate fails the load, rather than being skipped and
-// quietly passing.
+// Promptfoo runs the independent live suite, not Claude Code's agent-mocked suite.
+// Unsupported graders fail during loading rather than silently passing.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { load } from "js-yaml";
-import { PLUGIN_ROOT } from "./provider.mjs";
+import { fileURLToPath } from "node:url";
 
-const EVALS = join(PLUGIN_ROOT, "evals");
+const LIVE_CASES = fileURLToPath(new URL("./live-cases/", import.meta.url));
 const GRADERS = "file://graders.mjs";
 
 export function parseMarkdown(text, file) {
@@ -31,18 +26,29 @@ export function scoredWithoutPlugin(grader) {
 export function toAssertion(name, grader, rubric, file) {
   const base = { metric: name, ...(grader.weight ? { weight: grader.weight } : {}) };
   switch (grader.type) {
-    case "regex":
+    case "regex": {
+      const pattern = grader.pattern ?? rubric;
+      if (typeof pattern !== "string" || !pattern.trim()) {
+        throw new Error(file + ": regex pattern is missing or empty");
+      }
+      const flags = grader.flags ?? "";
+      try {
+        new RegExp(pattern, flags);
+      } catch (error) {
+        throw new Error(file + ": invalid regex: " + error.message, { cause: error });
+      }
       return {
         ...base,
         type: "javascript",
         value: `${GRADERS}:regex`,
         config: {
-          pattern: grader.pattern,
-          flags: grader.flags ?? "",
+          pattern,
+          flags,
           match: grader.match ?? "contains",
           target: grader.target ?? "last_message",
         },
       };
+    }
     case "tool_used":
       return {
         ...base,
@@ -75,9 +81,9 @@ export function toAssertion(name, grader, rubric, file) {
 
 export function loadCase(dir) {
   const name = dir;
-  const promptFile = join(EVALS, dir, "prompt.md");
+  const promptFile = join(LIVE_CASES, dir, "prompt.md");
   const { front, body } = parseMarkdown(readFileSync(promptFile, "utf8"), promptFile);
-  const graderDir = join(EVALS, dir, "graders");
+  const graderDir = join(LIVE_CASES, dir, "graders");
   const graders = existsSync(graderDir)
     ? readdirSync(graderDir).filter((f) => f.endsWith(".md")).sort().map((f) => {
       const file = join(graderDir, f);
@@ -90,6 +96,7 @@ export function loadCase(dir) {
   const vars = {
     prompt: body,
     case: name,
+    suite: "live",
     max_turns: String(front.max_turns ?? 10),
     timeout_seconds: String(front.timeout_seconds ?? 300),
     ...(front.model ? { model: front.model } : {}),
@@ -114,10 +121,11 @@ export default function cases(env = process.env) {
   if (!["with-without", "none"].includes(ablation)) {
     throw new Error(`CICADA_ABLATION must be "with-without" or "none", not "${ablation}"`);
   }
-  const dirs = readdirSync(EVALS, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && existsSync(join(EVALS, d.name, "prompt.md")))
+  const dirs = readdirSync(LIVE_CASES, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(LIVE_CASES, d.name, "prompt.md")))
     .map((d) => d.name)
     .sort();
+  if (!dirs.length) throw new Error("No Promptfoo live cases found");
   return dirs.flatMap(loadCase)
     .filter((test) => test.assert.length > 0)
     .filter((test) => ablation === "with-without" || test.metadata.arm === "with-plugin");

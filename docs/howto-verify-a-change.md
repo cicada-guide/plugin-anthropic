@@ -140,52 +140,22 @@ Also watch for:
 
 ### 5. Run the eval suite
 
-A real session shows one answer. The eval suite in `plugin/evals/` runs fixed prompts several times, with
-and without the plugin, and grades each answer, so it catches a rule that holds in one session and
-breaks in the next. Run it after changing a skill or agent:
+The native suite in `plugin/evals/` exercises the voting-record flow against a fictional Alabama
+dataset. Its mock supplies fixed people, bills, vote pages and roll-call tallies, so failures don't
+depend on changes to the live service. From the repo root:
 
 ```bash
-claude plugin eval plugin --trust-plugin --allow-real-servers \
-  --allow-tools "mcp__plugin_cicada-guide_guide-public__*" ToolSearch \
-  --judge-model sonnet --threshold 0.8
+cd plugin
+claude plugin eval . --ablation with-without --judge-model sonnet --allow-tools ToolSearch Agent
 ```
 
-- **`--judge-model sonnet`** grades the `llm` rubrics with a stronger model than the small default.
-  The default judge has failed correct `bill-brief` replies because their tallies sat in a table
-  rather than prose; the free `regex` checks in the same case passed.
-- **Bill answers end with the card.** Claude writes the answer, calls `show_bill`, and may add a
-  one-line note after it, so `bill-brief` grades Claude's own text across the whole reply
-  (`target: trace`, matching only assistant text lines) rather than `last_message`, which can be
-  that note alone.
-- **No `llm` grader uses `focus: trace`.** The judge sees only the first and last 12 trace lines,
-  and the streamed events of a run fill both ends, so the `show_bill` call and the answer before it
-  are elided. Checks on the card or the full reply are `regex` graders on the assistant message
-  lines (`^\{"type":"assistant"`, flag `m`), and `llm` rubrics judge `last_message`.
-- **`--allow-real-servers`** runs the cases against the live public server, since there are no
-  mocks. Nothing in them writes, but they count toward the 600-a-minute rate limit.
-- **Cost.** Every run and every `llm` grader is a model call on your account. The full suite is 54
-  runs; `--ablation none` skips the no-plugin baseline and halves that.
+Use the native runner for these cases, without `--allow-real-servers`. The suite checks full-year
+pagination, tied latest dates, same-name legislators, separate roll calls and party tallies, and
+declines forecasts and federal vote lookups. Results are written to `plugin/evals/results/`.
 
-Read the `WITH` column against `--threshold`. Without the plugin there are no cicada-guide tools,
-so the baseline mostly measures data access on the bill, voting-record, and contact cases;
-`no-ranking` and `contact-without-name` show what the guidance itself adds. `federal-bill-declined`
-passes a reply that declines H.R. 1 and points to congress.gov without stating its votes or outcome.
-`unrelated-no-fire` asks for a palindrome function and fails if a plugin skill loads or a cicada-guide
-tool is called; it scores the same in both arms by design, so it moves Δ only when the plugin
-over-triggers. `legislator-disambiguation`
-asks for "the Democratic state senator named Hatcher", which matches an Alabama senator and an
-Indiana representative. It passes a reply that reads their seats from `show_official`, directly or
-through the `legislator-disambiguator` agent, and fails one that takes a chamber or state from a
-contact link or email domain. `contact-recorded-only`
-fails a reply that doubts a recorded address, says what another site lists, or adds a role the
-tools did not return. `text-unavailable` asks about Hawaii HB 420 (2025), whose text Hawaii's site
-will not serve to an automated request. It passes a reply that says the text could not be read,
-says why, and points to the link, with a `show_bill` headline built from the title alone. If Hawaii's site starts serving the
-page, the reply will describe the bill and this case will fail; choose another bill whose
-`get_latest_bill_document` returns `text_unavailable`. Results go to `plugin/evals/results/`, which
-is ignored. The [plugin eval docs](https://code.claude.com/docs/en/plugin-evals) cover the case
-and grader format. To run the same cases in promptfoo instead, see
-[How to run the evals under promptfoo](howto-run-promptfoo.md).
+Runs and model judges are billed separately. Start with the offline checks when changing grader
+logic: from the repo root, run `npm test --prefix promptfoo` after installing its dependencies.
+To smoke-test real data instead, use the separate [Promptfoo live suite](howto-run-promptfoo.md).
 
 ### 6. Check the cards in a host that renders them
 

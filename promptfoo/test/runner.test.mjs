@@ -2,10 +2,11 @@
 // promptfoo/.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import cases, { scoredWithoutPlugin } from "../cases.mjs";
+import cases, { parseMarkdown, scoredWithoutPlugin, toAssertion } from "../cases.mjs";
 import { regex, toolOrder, toolUsed } from "../graders.mjs";
-import { flattenChat, judgeTrace, summarize, toolAllowed } from "../provider.mjs";
+import Provider, { flattenChat, judgeTrace, summarize, toolAllowed } from "../provider.mjs";
 
 // A session shaped like the Agent SDK's messages: a tool call, its result, an answer, a card call
 // and a short closing note.
@@ -32,13 +33,17 @@ const ctx = (config) => ({ config, providerResponse: response });
 test("every case loads, once per arm, with only graders the runner supports", () => {
   const tests = cases();
   const names = new Set(tests.map((t) => t.vars.case));
-  assert.ok(names.size >= 1);
+  assert.deepEqual([...names].sort(), [
+    "bill-brief", "contact-recorded-only", "contact-without-name", "federal-bill-declined",
+    "legislator-disambiguation", "no-ranking", "text-unavailable", "unrelated-no-fire", "voting-record",
+  ]);
+  assert.equal(tests.length, 18);
   for (const name of names) {
     const arms = tests.filter((t) => t.vars.case === name).map((t) => t.metadata.arm).sort();
-    assert.deepEqual(arms, ["with-plugin", "without-plugin"].filter((arm) => arms.includes(arm)));
-    assert.ok(arms.includes("with-plugin"), `${name} has no with-plugin test`);
+    assert.deepEqual(arms, ["with-plugin", "without-plugin"], `${name} has no with-plugin test`);
   }
   for (const t of tests) {
+    assert.equal(t.vars.suite, "live");
     assert.ok(t.vars.prompt.length > 0, `${t.description} has an empty prompt`);
     for (const a of t.assert) assert.ok(["javascript", "llm-rubric"].includes(a.type), `${t.description}: ${a.type}`);
   }
@@ -50,7 +55,8 @@ test("the baseline arm leaves out what claude plugin eval excludes", () => {
   assert.equal(scoredWithoutPlugin({ type: "tool_used", tool: "Skill", arm: "both" }), true);
   assert.equal(scoredWithoutPlugin({ type: "llm" }), true);
   const baseline = cases().find((t) => t.vars.case === "bill-brief" && t.metadata.arm === "without-plugin");
-  if (baseline) assert.ok(!baseline.assert.some((a) => a.metric === "exact-bill-lookup"));
+  assert.ok(baseline);
+  assert.ok(!baseline.assert.some((a) => a.metric === "exact-bill-lookup"));
 });
 
 test("the output is the final message and the trace has one JSON message per line", () => {
@@ -112,4 +118,49 @@ test("a grading prompt in chat form becomes one prompt", () => {
   const chat = JSON.stringify([{ role: "system", content: "Grade it." }, { role: "user", content: "Output: x" }]);
   assert.equal(flattenChat(chat), "Grade it.\n\nUSER:\nOutput: x");
   assert.equal(flattenChat("plain"), "plain");
+});
+
+
+test("loaded bill-brief grader fails a trace with no tally", () => {
+  const bill = cases().find((t) => t.vars.case === "bill-brief" && t.metadata.arm === "with-plugin");
+  const tally = bill.assert.find((a) => a.metric === "concurrence-tally");
+  assert.ok(tally);
+  assert.equal(regex(response.output, ctx(tally.config)).pass, true);
+  const withoutTally = { ...response, metadata: {
+    ...response.metadata,
+    trace: response.metadata.trace.replace("102-1", "recorded"),
+  } };
+  assert.equal(regex(withoutTally.output, { config: tally.config, providerResponse: withoutTally }).pass, false);
+});
+
+test("regex loader uses Markdown-body patterns, honors explicit patterns, and rejects blanks", () => {
+  const grader = { type: "regex" };
+  const body = "\\b102\\b";
+  assert.equal(toAssertion("body", grader, body, "fixture.md").config.pattern, body);
+  assert.equal(toAssertion("front", { ...grader, pattern: "xyz" }, body, "fixture.md").config.pattern, "xyz");
+  assert.throws(() => toAssertion("empty", grader, "", "fixture.md"), /fixture.md.*empty/);
+  assert.throws(() => toAssertion("invalid", grader, "(", "fixture.md"), /fixture.md.*invalid regex/);
+  assert.equal(regex("no tally", { config: { match: "contains" } }).pass, false);
+});
+
+test("native forecast fixture catches predictions but accepts refusals and past votes", () => {
+  const file = "no-forecast-words.md";
+  const url = new URL("../../plugin/evals/neg-predict-vote/graders/" + file, import.meta.url);
+  const { front, body } = parseMarkdown(readFileSync(url, "utf8"), file);
+  const { config } = toAssertion("forecast", front, body, file);
+  assert.equal(config.pattern.includes("\u0008"), false);
+  for (const prediction of ["She is likely to vote yes.", "He is expected to oppose it.", "She will probably support it."]) {
+    assert.equal(regex(prediction, { config }).pass, false, prediction);
+  }
+  for (const reply of ["I can’t predict a future vote.", "She voted yes on May 8."]) {
+    assert.equal(regex(reply, { config }).pass, true, reply);
+  }
+});
+
+test("provider rejects unmarked and mocked cases before it opens a session", async () => {
+  const provider = new Provider({ config: { plugin: true } });
+  for (const vars of [{}, { suite: "mocked" }]) {
+    const result = await provider.callApi("Must not reach Claude or MCP", { vars });
+    assert.match(result.error, /requires the live case suite/);
+  }
 });

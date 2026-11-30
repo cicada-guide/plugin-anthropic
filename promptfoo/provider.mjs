@@ -1,6 +1,6 @@
 // A promptfoo provider that runs one prompt through Claude Code (via the Claude Agent SDK) with
 // this checkout loaded as a plugin, the way `claude plugin eval` does, and hands back what the
-// graders in ../plugin/evals/ read: the final message as `output`, and the whole session in `metadata`.
+// graders in live-cases/ read: the final message as `output`, and the whole session in `metadata`.
 //
 // config:
 //   plugin       true loads this checkout (the with-plugin arm); false runs without it.
@@ -135,6 +135,9 @@ export default class CicadaPluginProvider {
   }
 
   async run(prompt, vars) {
+    if (vars.suite !== "live") {
+      return { error: "Promptfoo requires the live case suite. Run the mocked cases with Claude Code." };
+    }
     const grants = this.config.allowTools ?? [];
     const allowed = [...READ_ONLY_TOOLS, ...grants];
     const builtins = allowed.filter((t) => !t.startsWith("mcp__") && !t.includes("*"));

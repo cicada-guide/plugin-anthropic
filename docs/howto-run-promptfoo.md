@@ -1,13 +1,10 @@
 # How to run the evals under promptfoo
 
-`claude plugin eval` is the eval runner this repo relies on (see
-[How to verify a change](howto-verify-a-change.md#5-run-the-eval-suite)). `promptfoo/` runs the same
-cases in [promptfoo](https://www.promptfoo.dev/) instead, for its results viewer, its history of
-past runs, and side-by-side comparisons, such as one model against another on the same cases.
-
-It does not copy the cases. `promptfoo/cases.mjs` reads `plugin/evals/*/prompt.md` and each case's
-`graders/*.md` every time it runs, so a case added or changed for `claude plugin eval` runs here
-too, unchanged.
+Promptfoo runs the nine live-server cases in `promptfoo/live-cases/`, restored from
+`b3fc75a`. Use this suite for real-data smoke tests and comparisons between models.
+The eight voting-record cases in `plugin/evals/` use fictional records and an agent mock.
+Run those with [Claude Code's native eval runner](howto-verify-a-change.md#5-run-the-eval-suite).
+The Promptfoo provider uses the live MCP and does not emulate that mock.
 
 ## Set up
 
@@ -36,9 +33,8 @@ npx promptfoo eval
 npx promptfoo view
 ```
 
-Each case runs three times on each of two providers: `with-plugin`, with this checkout loaded as a
-plugin, and `without-plugin`, the no-plugin baseline. That is the same 54 runs as `claude plugin
-eval`. To run only the plugin arm and halve the cost, set `CICADA_ABLATION=none`, which works like
+By default, each live case runs three times on each of two providers: `with-plugin`, with this checkout loaded as a
+plugin, and `without-plugin`, the no-plugin baseline. That is up to 54 live sessions, plus any model-graded assertions. To run only the plugin arm and halve the cost, set `CICADA_ABLATION=none`, which works like
 `--ablation none`:
 
 ```bash
@@ -70,7 +66,7 @@ prefix, so both run every case and the viewer shows them side by side. The judge
 
 ## How it differs from `claude plugin eval`
 
-The cases and graders are the same. These things are not:
+The case suites and server inputs differ, so don't compare their scores as if they were the same run. Other differences:
 
 - **One judge vote.** An `llm` grader is one promptfoo `llm-rubric` call. `claude plugin eval` takes
   the majority of three votes, so a borderline reply can pass there and fail here, or the reverse.
@@ -99,13 +95,11 @@ the last 12.
 npm test
 ```
 
-Run it from `promptfoo/` after `npm install`. It loads every case, checks that each grader
-translates, and runs the graders against a fixed session. It makes no model calls and needs no
+Run it from `promptfoo/` after `npm install`. It checks live-case routing and regex translation against fixed responses, and tests the native forecast pattern offline. It makes no model calls and needs no
 network. CI does not run it.
 
 ## Related
 
 - [How to verify a change](howto-verify-a-change.md): the checks to run before every commit, and
   the `claude plugin eval` command.
-- [Plugin eval docs](https://code.claude.com/docs/en/plugin-evals): the case and grader format both
-  runners read.
+- [Plugin eval docs](https://code.claude.com/docs/en/plugin-evals): the native case and grader format.

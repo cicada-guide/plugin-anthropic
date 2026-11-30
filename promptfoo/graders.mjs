@@ -1,4 +1,4 @@
-// promptfoo assertions for the free grader types in ../plugin/evals/ graders/*.md. Each reads the
+// promptfoo assertions for the free grader types in live-cases/*/graders/*.md. Each reads the
 // grader's frontmatter from `context.config` (cases.mjs copies it there) and the session from the
 // provider's metadata (provider.mjs).
 
@@ -13,6 +13,9 @@ function missingTrace(context) {
 
 export function regex(output, context) {
   const { pattern, flags = "", match = "contains", target = "last_message" } = context.config;
+  if (typeof pattern !== "string" || !pattern.trim()) {
+    return { pass: false, score: 0, reason: "Missing or empty regex pattern" };
+  }
   if (target !== "last_message" && target !== "trace") {
     return { pass: false, score: 0, reason: `regex target "${JSON.stringify(target)}" is not supported by the promptfoo runner` };
   }
