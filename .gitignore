@@ -11,7 +11,7 @@
 .agents/
 
 # Plugin eval results, written by `claude plugin eval`
-plugin/evals/results/
+**/evals/results/
 
 # Dependencies. The repo has no package.json and plugin/ may hold none; this keeps out any that a
 # local tool installs.
