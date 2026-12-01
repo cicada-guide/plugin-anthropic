@@ -30,6 +30,11 @@ plugin's guidance, including updates made to match what the server returns.
 
 ### Changed
 
+- Updated to match the server: signing in is now optional rather than unsupported. The server
+  publishes OAuth sign-in metadata through `https://clerk.cicada.guide`, so some hosts, such as
+  claude.ai, offer a sign-in on connect, while every tool stays open to anonymous callers and the
+  plugin sends no token. The README, `SECURITY.md`, the troubleshooting page (including the 401 an
+  expired token gets) and the architecture page say so.
 - **The eval suite tests the `voting-record` flow against a mocked server.** `plugin/evals/` now
   holds eight cases, each run three times with and without the plugin (48 runs), against a
   fictional Alabama world in `plugin/evals/mocks/guide-public/` instead of the live server: a

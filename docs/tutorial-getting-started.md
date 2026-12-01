@@ -15,8 +15,8 @@ is read-only: it looks things up and never contacts anyone or changes anything.
 - Claude Code.
 - Network access to `https://anthropic.cicada.guide` over HTTPS, for the tools, card photos and
   the PDF viewer.
-- Nothing else. The server accepts anonymous callers, so there is no key to paste and no OAuth
-  flow to complete.
+- Nothing else. The server accepts anonymous callers, so there is no key to paste and Claude Code
+  asks for no sign-in.
 
 ## Step 1: Install the plugin
 

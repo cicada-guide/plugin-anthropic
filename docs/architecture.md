@@ -50,7 +50,9 @@ releases. `scripts/check.mjs` fails until they agree.
   moves only with a version bump and a transition period in which the old hostname still
   resolves. See [PUBLISHING.md](../PUBLISHING.md#infrastructure-dependency).
 
-The server is public and anonymous: no account, API key or OAuth. Its source lives in a private
+The server is public: no account or API key, and every tool is served to anonymous callers. Since
+2026-12-01 it also accepts an optional OAuth sign-in through `https://clerk.cicada.guide`, which
+claude.ai runs on Connect; the plugin sends no token. Its source lives in a private
 repository, so this repo treats the endpoint as a fixed external dependency. The endpoint is also
 unversioned: nothing announces a new, renamed or removed tool. That is why the nightly live check
 below exists.

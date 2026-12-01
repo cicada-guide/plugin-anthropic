@@ -155,7 +155,9 @@ means editing many files — do it as an explicit decision, never as a side effe
 - **Read-only.** Nothing here contacts officials, files documents, or changes state.
 - **Legislators are never graded, scored, ranked, or predicted**, and claims come only from what a
   tool actually returned.
-- **No account, API key, or OAuth.** Anonymous access is a feature; keep it that way.
+- **No account or API key required.** Anonymous access is a feature; keep it that way. The server's
+  optional Clerk OAuth sign-in (production since 2026-12-01) must stay optional: every tool public,
+  and the plugin sends no token.
 - **The `context` analytics string carries no credentials, personal data, or names**, and
   `llm_model` carries only a model identifier or `"unknown"`.
 - **Nothing here critiques the dataset's quality.** The repo is public. Describe what the tools

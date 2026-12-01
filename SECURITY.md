@@ -22,8 +22,9 @@ Knowing the plugin's reach helps you judge whether a finding is in scope:
 
 - **Read-only.** The server's tools retrieve legislative records. Nothing here sends messages,
   contacts officials, files documents, or changes state.
-- **No credentials.** There is no account, API key or OAuth flow. The plugin stores and transmits
-  no secrets.
+- **No credentials.** There is no account or API key, and the plugin stores and transmits no
+  secrets. The server also offers an optional OAuth sign-in (some hosts, such as claude.ai, run it
+  on connect); a host that holds such a token keeps it, and the plugin never sees it.
 - **Subagents are sandboxed by allowlist.** Each agent in `plugin/agents/` may use `Read` and the
   `guide-public` server's tools only. It can't run commands or write files.
 - **Nothing is pre-approved.** No skill carries `allowed-tools`, so every tool call, the

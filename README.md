@@ -20,8 +20,9 @@ For local development, run a single session with the plugin loaded from a checko
 claude --plugin-dir /path/to/plugin-anthropic/plugin
 ```
 
-No API key, no account, no OAuth flow. The server is open to anonymous callers, so the tools work
-as soon as the plugin is enabled. If the tools don't appear, start a new session: a host reads
+No API key and no account. The server serves anonymous callers, so the tools work as soon as the
+plugin is enabled. Signing in is optional: some hosts, such as claude.ai, offer a cicada.guide
+sign-in when you connect, and every tool works the same either way. If the tools don't appear, start a new session: a host reads
 plugin configuration when a session starts.
 
 To verify, run `/mcp` and check that `guide-public` (listed under the cicada-guide plugin) shows as
@@ -226,8 +227,9 @@ server issues and the model passes back so one conversation's calls are grouped 
 nothing from the conversation. When the model omits `context`, the server records
 a generic note built from the tool's purpose and the argument names instead. A call to
 `get_more_tools` records the model's note on what it was trying to do. Keep personal details out
-of your requests for that reason. It does not require or store an account, and anonymous callers are never challenged for
-credentials.
+of your requests for that reason. It does not require an account, and a caller that sends no token is never challenged for
+credentials. Signing in is optional; the server verifies a token you send, and its analytics stay
+anonymous either way.
 
 What the plugin runs, sends, and fetches:
 

@@ -26,8 +26,10 @@ Run `/mcp` in Claude Code. The plugin's server is listed as `guide-public`.
    was retired on 2026-11-25 and no longer resolves. Update the plugin (`/plugin` opens the plugin
    manager), or point a connector at `https://anthropic.cicada.guide/mcp`.
 
-No sign-in is ever needed. If a host asks you to authenticate to `guide-public`, the host has made
-a mistake; the server accepts anonymous callers.
+No sign-in is needed. The server publishes optional sign-in metadata, so some hosts, such as
+claude.ai, offer a cicada.guide sign-in when you connect; every tool works the same without it. A
+token the host sends must be valid: an expired or revoked one gets HTTP 401 (`invalid_token`), so
+sign in again, or remove the connection's saved credentials to go back to anonymous access.
 
 ## Slash commands are missing
 
