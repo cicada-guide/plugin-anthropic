@@ -209,9 +209,18 @@ for (const file of docFiles) {
   }
 }
 
+// A released CHANGELOG.md entry records the repo as it was then, so it may link a file since
+// removed. Only the Unreleased section, and everything above it, is checked there.
+const releasedEntries = (text) => {
+  const m = /^## \[(?!Unreleased\])/m.exec(text);
+  return m ? m.index : text.length;
+};
+
 for (const file of allMarkdown) {
   const text = read(file);
+  const end = file === "CHANGELOG.md" ? releasedEntries(text) : text.length;
   for (const m of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (m.index >= end) break;
     const target = m[1].split("#")[0];
     if (!target || /^[a-z]+:/i.test(target)) continue;
     if (!existsSync(join(ROOT, dirname(file), target))) fail(file, lineOf(text, m.index), `link target ${m[1]} does not exist`);

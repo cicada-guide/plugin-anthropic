@@ -181,7 +181,9 @@ occurrence of the three characters `../` fails, in prose and code blocks alike.
 **Markdown link targets exist.** Applies to all Markdown. Every inline link whose target has no
 spaces is resolved relative to the linking file's directory, after dropping any `#anchor`. Targets
 with a scheme (`https:`, `mailto:`) and anchor-only links are skipped. Anchors themselves are not
-checked, and links inside code blocks are checked like any other.
+checked, and links inside code blocks are checked like any other. In `CHANGELOG.md`, only links
+above the first released version are checked: a released entry records the repo as it was, and may
+link a file removed since.
 - Message: `<file>:<line>: link target <target> does not exist`
 - Fix: correct the relative path. In `docs/`, a link to a repo-root file starts `../`.
 

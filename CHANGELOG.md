@@ -10,15 +10,12 @@ plugin's guidance, including updates made to match what the server returns.
 
 ## [Unreleased]
 
-### Added
-
-- **Two scope cases in the eval suite.** `federal-bill-declined` checks that a question about a
-  federal bill is declined with a pointer to congress.gov and no bill card, and `unrelated-no-fire`
-  checks that a request unrelated to legislation loads no plugin skill and calls no cicada-guide
-  tool. The full suite is now 54 runs.
-
 ### Removed
 
+- **The promptfoo runner.** `promptfoo/` and its how-to, `docs/howto-run-promptfoo.md`, are gone.
+  It could not mock an MCP server, so on the mocked eval suite it would have queried the live
+  server, which holds none of the cases' people or bills, and it did not grant `Agent`. Run the
+  suite with `claude plugin eval`.
 - **The slash commands pre-approve no tools.** `/cicada-guide:research-legislation`,
   `/cicada-guide:voting-record` and `/cicada-guide:contact-legislator` no longer carry
   `allowed-tools`, so their tool calls follow your own permission settings and may ask first. The
@@ -31,11 +28,17 @@ plugin's guidance, including updates made to match what the server returns.
 
 ### Changed
 
-- **Eval graders no longer ask an `llm` judge to read the trace.** The judge sees only the
-  first and last 12 lines, which streamed events fill, so it failed every `bill-brief` and
-  `text-unavailable` headline check without seeing the `show_bill` call. The headline, tally and
-  missing-text checks are now `regex` graders on Claude's own messages, and `seat-from-tool` judges
-  the reply alone, with `reads-seat` still checking that the seat came from `show_official`.
+- **The eval suite tests the `voting-record` flow against a mocked server.** `plugin/evals/` now
+  holds eight cases, each run three times with and without the plugin (48 runs), against a
+  fictional Alabama world in `plugin/evals/mocks/guide-public/` instead of the live server: a
+  full-year record across pages, a latest vote on a date ten roll calls share, a same-name senator
+  to tell apart and a shared name to ask about, one representative's votes on a bill with four roll
+  calls, where a missing row is no recorded vote, a party breakdown, and two requests to decline, a
+  vote prediction and a member of Congress's vote. The live-server cases are gone. `llm` graders
+  judge only the final reply; tool calls and the `context` string are checked by `tool_used` and
+  `regex` graders. Run it from `plugin/` with
+  `claude plugin eval . --ablation with-without --judge-model sonnet --allow-tools ToolSearch`;
+  see [How to verify a change](docs/howto-verify-a-change.md#5-run-the-eval-suite).
 - `/cicada-guide:contact-legislator` and `/cicada-guide:research-legislation` each end with a short
   worked example: a request, the calls in order, and what the reply says and leaves out. The rule
   for passing contact values on as recorded is reworded with the same meaning in every entry point
@@ -47,8 +50,7 @@ plugin's guidance, including updates made to match what the server returns.
   Installs through `/plugin marketplace add cicada-guide/plugin-anthropic` pick it up on update
   with no change; a `claude --plugin-dir` checkout now points at `plugin/`, and the eval suite
   moved with it to `plugin/evals/` (`claude plugin eval plugin`). Maintainer files (`scripts/`,
-  `docs/`, `promptfoo/`, `.claude/`) stay at the repo root, outside the folder the plugin
-  directory reviews.
+  `docs/`, `.claude/`) stay at the repo root, outside the folder the plugin directory reviews.
 - `plugin.json` now names its icon (`icon`) and the server's privacy policy (`privacyPolicyUrl`,
   `https://anthropic.cicada.guide/privacy`), and the icon is a plain SVG with no CSS.
 - Updated to match the server: the README's privacy section and `SECURITY.md` now say the server

@@ -13,9 +13,9 @@
 # Plugin eval results, written by `claude plugin eval`
 plugin/evals/results/
 
-# Dependencies and their lockfiles. Only promptfoo/ has a package.json, and plugin/ may hold none.
+# Dependencies. The repo has no package.json and plugin/ may hold none; this keeps out any that a
+# local tool installs.
 node_modules/
-promptfoo/package-lock.json
 
 # Build, package and run output. The plugin has no build step, so none of this is source.
 dist/

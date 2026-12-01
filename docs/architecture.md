@@ -27,12 +27,12 @@ beside it.
 - **`plugin/.claude-plugin/plugin.json`** is the Claude manifest.
 - **`.claude-plugin/marketplace.json`** lets `/plugin marketplace add cicada-guide/plugin-anthropic` work.
   Its single entry has `"source": "./plugin"`. The plugin is that folder, which holds only what
-  ships and the eval cases: the plugin directory reviews the folder as submitted, and refuses scripts, package manifests,
-  `CLAUDE.md` and `.claude/` there from a publisher that is not Verified. Maintainer files
-  (`scripts/`, `docs/`, `promptfoo/`, `.claude/`) stay at the repo root, outside it; only the eval
-  cases sit inside, in `plugin/evals/`, because `claude plugin eval` reads them from below the
-  plugin root, and they are Markdown. The directory takes `README.md` and `LICENSE` from the repo
-  root, so neither is copied in.
+  ships and the eval cases: the plugin directory reviews the folder as submitted, and refuses
+  scripts, package manifests, `CLAUDE.md` and `.claude/` there from a publisher that is not
+  Verified. Maintainer files (`scripts/`, `docs/`, `.claude/`) stay at the repo root, outside it;
+  only the eval cases and their mock server sit inside, in `plugin/evals/`, because
+  `claude plugin eval` reads them from below the plugin root, and they are Markdown and JSON. The
+  directory takes `README.md` and `LICENSE` from the repo root, so neither is copied in.
 - **`plugin/assets/logo.svg`** is the icon, named by `icon` in `plugin.json`. It is a plain SVG:
   fill colors as attributes, no `<style>`, script or outside reference.
 The two files carry three independent `version` fields. They must match, or hosts see different
