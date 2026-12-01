@@ -29,6 +29,12 @@ rather than guessing.
 `session_id`; then `search_bills` with `bill` plus `division_id` and the `session_id`, or with
 `query` plus `division_id` for a topic. Full-text resolves at most 50 distinct bills and uses only
 the first 8 terms, with no signal in the response, so a thin topic result is not proof of absence.
+A `notice` on the result means the list is partial: matching the `query` in titles took too long,
+so only bills whose document text matched are listed, on one page with `has_more: false`. Say
+under Gaps that the list covers document-text matches only, give the narrowing the notice names,
+and never present a partial list as complete. `Error: The search took too long` needs narrowing,
+not a "no bills" answer: retry with a `division_id` from `list_states` (or one `session_id`), the
+fix when the error says `session_name` matched several sessions.
 Bill-number matching is exact in either spelling (`HB 314` or `HB314`); `session_name` with a year
 (partial match) narrows without a UUID. Pass the number with its chamber prefix (`HB 314`); a number
 alone (`314`) returns no bills. Find a named bill with `bill` plus `division_id` or a session,
@@ -99,7 +105,8 @@ copy file contents into a tool argument.
 - `search_bills` and `get_votes` have no `total`: say "at least N" unless paged to the end.
 - List pages fit under 25,000 characters, so a page can hold fewer items than `limit` with
   `has_more` true (markdown: `_Showing N of the requested M`). Follow `next_offset` or
-  `next_cursor` while `has_more` is true. Other text truncates at 25,000 characters with a
+  `next_cursor` while `has_more` is true, even on an empty `search_bills` page (its bills changed
+  during the search). Other text truncates at 25,000 characters with a
   pagination hint appended; list a cut response under Gaps.
 - Failures come back as results in two shapes: text beginning `Error:`, or `MCP error -32602:
   Input validation error:` naming a bad key (the argument set is wrong). `No bill found with

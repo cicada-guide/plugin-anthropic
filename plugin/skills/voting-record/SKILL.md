@@ -198,7 +198,12 @@ Report each roll call's own `counts`; never add counts across roll calls.
    or a session, not with a topic `query`: every filter must match, so a `bill` and `query` search
    returns only bills matching both. When one comes back empty, search again without `query`. A
    `query` also resolves at most 50 distinct bills by document text and uses only the first 8 terms,
-   with no signal in the response.
+   with no signal in the response. A `notice` on a `query` result means the list is partial: only
+   bills whose document text matched are listed, on one page with `has_more: false`. Say the list
+   covers document-text matches only, give the narrowing the notice names, and never present a
+   partial list as complete. A search that fails with `Error: The search took too long` needs
+   narrowing, not a "no bills" answer: retry with a `division_id` from `list_states` (or one
+   `session_id`), the fix when the error says `session_name` matched several sessions.
 2. Resolve the person as in Path A step 1, including the jurisdiction check. Never pick one
    same-name candidate silently.
 3. `get_votes` with both `bill_id` and `people_id`. The filters combine, so each row is that
@@ -234,9 +239,10 @@ List pages are fitted under 25,000 characters. When a full page would run longer
 items than `limit`, `has_more` is `true`, and the markdown adds a line beginning `_Showing N of the
 requested M to stay under the 25,000-character limit`. Follow `next_cursor` or `next_offset` as
 usual — it resumes at the first item left out — and keep paging while `has_more` is true before
-tallying. A `count` below `limit` does not mean the record ended. Other output truncates at 25,000
-characters with a pagination hint appended, in `response_format: "json"` as in markdown; only a
-response ending in that hint was cut, so say what it lacks.
+tallying, even past an empty `search_bills` page (its bills changed during the search). A `count`
+below `limit` does not mean the record ended. Other output truncates at 25,000 characters with a
+pagination hint appended, in `response_format: "json"` as in markdown; only a response ending in
+that hint was cut, so say what it lacks.
 
 An `offset` past the end of `get_rollcalls` returns `Error: Offset past end.` or `No roll calls at
 offset <n>; bill <id> has <total>.` The list ended; page only while `has_more` is true.

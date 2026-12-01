@@ -1,7 +1,7 @@
 # cicada-guide tool reference
 
 Verified against the live endpoint's `tools/list`, MCP protocol revision `2025-06-18`, on
-2026-11-02. The endpoint is unversioned, so re-check this document against a live `tools/list` if
+2026-12-01. The endpoint is unversioned, so re-check this document against a live `tools/list` if
 tool behavior appears to disagree with it. Older behavioral observations below retain their dates.
 
 The tools below match the live `tools/list` as of that date. Check the live list before concluding
@@ -92,7 +92,9 @@ that number and `has_more` to `true`, and derive `next_offset` or `next_cursor` 
 returned. Following it resumes at the first item left out, so page as usual. Markdown adds a line
 such as
 `_Showing 12 of the requested 20 to stay under the 25,000-character limit; continue with offset=32._`
-A `count` below `limit` is not the end of the list; only `has_more` is.
+A `count` below `limit` is not the end of the list; only `has_more` is. The one exception is a
+`search_bills` partial answer carrying `notice`: it is fitted the same way but keeps
+`has_more: false`, because it does not continue (see [`search_bills`](#search_bills)).
 
 Any other text over 25,000 characters — one item longer than that, or a tool that returns no list —
 is cut there with a pagination hint appended, in `response_format: "json"` as in markdown. Only a
@@ -136,7 +138,13 @@ Markdown prints a progress line when more pages exist, e.g.
 `Error: Offset past end. The offset is past the end of the results — the list has ended. Page only
 while has_more is true.` and `isError: true`. `get_rollcalls` can instead return `No roll calls at
 offset <n>; bill <id> has <total>.` Both mean the list ended, and neither is evidence about the
-bill. `search_bills` and `search_people` return an empty page at any offset.
+bill. `search_bills` and `search_people` return an empty page past the end, with `has_more: false`.
+
+**An empty `search_bills` page can still continue.** When every bill on a page changed between the
+server's reads, it returns no items with `has_more: true` and a `next_offset`, and the text reads
+`No bills on this page could be read: they changed while the search ran. More results remain; search again with offset=<n>.`
+Keep following `next_offset` while `has_more` is true, even on an empty page, and never report
+such a page as no bills found.
 
 ### The cursor envelope
 
@@ -197,7 +205,9 @@ descending, nulls last.
 | `sponsor_id` | UUID | From `search_people`; matches the `sponsors` array |
 
 Items carry `id`, `bill`, `title`, `status`, `type`, `date`, `subjects`, `headline`,
-`session_id`, `division_id`, `sponsors`, `count_documents`, `documents`.
+`session_id`, `division_id`, `sponsors`, `count_documents`, `documents`. Beside `items`, a partial
+answer's envelope also carries `notice`, a string (see "A `notice` means the list is partial"
+below); every other answer omits it.
 
 **Count a bill's documents with `get_documents`.** Report its `total`, not `count_documents`.
 
@@ -237,6 +247,30 @@ cost: a broad `query` can miss matching bills beyond the 50-bill full-text ceili
 silently ignores terms past the eighth. Scope by state and session, try another distinctive word,
 or narrow with `subject` rather than lengthening the query string, and say which query ran.
 
+**A `notice` means the list is partial.** The title-word match and the document-text match are
+read separately. When the title-word match takes too long but some bills matched by document
+text, the call succeeds with only those bills and a `notice` string, which markdown also prints as
+a `> ` line under the `Showing **N** bills` line. The notice says that only bills whose document
+text matched are listed, that the list does not continue to more pages, and what to add: a
+`division_id` from `list_states` or a `session_id` when neither was set, otherwise fewer or more
+distinctive words. A partial answer comes only at `offset` 0, with `has_more: false` and no
+`next_offset`, and can hold fewer than `limit` bills to stay under the 25,000-character limit; do
+not page it. Relay the notice: say the list covers document-text matches only, suggest the
+narrowing it names, and never present a partial list as complete or as every bill on the topic. A
+search rerun with that narrowing matches titles too.
+
+**A search that runs too long fails.** The text begins
+`Error: The search took too long and was stopped before it finished.` A title-word timeout past
+the first page, or with no document-text matches, fails this way rather than answering in part.
+When `session_name` matched several sessions and neither `division_id` nor `session_id` was set,
+the rest reads
+`session_name "<name>" matched <n> sessions. Add a division_id from list_states (or pass one session_id) and try again; a more specific query also helps.`
+Otherwise it reads
+`Narrow it with more specific filters — add a division_id or session_id, use a shorter or more exact query, or search by bill number — then try again.`
+Narrow and retry rather than reporting no bills: get a `division_id` from `list_states` (or a
+`session_id` from `list_sessions`), and shorten the query or search by bill number where that
+fits.
+
 **`status` matches any status containing the string.** `status: "Passed"` matches every status
 whose text contains "Passed", which can record one chamber's passage rather than enactment. Report
 each bill's `status` as recorded, and never treat a `status` filter as proof a bill became law. A
@@ -244,8 +278,8 @@ status of exactly `Passed` is the bill's final status, dated when it became law,
 shows it as Enacted; one that only contains the word, such as `Passed Senate`, is not.
 
 **Every call also renders a results card** in a host that supports MCP Apps, via
-`ui://cicada-guide/bill-results-v19.html`. Each result names its state and session beside the bill
-number.
+`ui://cicada-guide/bill-results-v20.html`. Each result names its state and session beside the bill
+number, and a partial answer's `notice` shows above the list.
 Inline it lists the first three, with "Show all N"
 opening full screen; once every loaded result is shown, "Show more" pages with the same arguments. Tapping a result posts a user turn asking you to show that bill with
 `show_bill` (see [`show_bill`](#show_bill)); the card opens no bill itself. You still receive
