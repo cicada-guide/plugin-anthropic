@@ -10,6 +10,8 @@ plugin's guidance, including updates made to match what the server returns.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-01
+
 ### Removed
 
 - **The promptfoo runner.** `promptfoo/` and its how-to, `docs/howto-run-promptfoo.md`, are gone.
@@ -832,7 +834,8 @@ skill, agent or doc changed.
 - First public release: the `state-legislation`, `bill-research` and `voting-record` skills, the
   subagents, and the `guide-public` MCP server declaration.
 
-[Unreleased]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.8...HEAD
+[Unreleased]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.8...v0.13.0
 [0.12.8]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.7...v0.12.8
 [0.12.7]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.6...v0.12.7
 [0.12.6]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.5...v0.12.6
