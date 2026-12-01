@@ -78,6 +78,17 @@ across the country and concludes a state has no such legislation, when the state
 searched properly. The rule makes the model prefer one distinctive word, scope by state and
 session, say which query ran, and never conclude absence from one query.
 
+### Partial search results
+
+When matching a `query`'s words in bill titles takes too long, `search_bills` can answer with only
+the bills whose document text matched, and a `notice` field saying so and what to add. That answer
+comes only on the first page, with `has_more: false`, so nothing in the paging fields marks it as
+incomplete. Without the rule, a model reads it as the full result and reports a short list as
+everything on the topic. The rule makes the model say the list covers document-text matches only,
+suggest the narrowing the notice names, and never present it as complete. A search that cannot
+answer even in part fails with `Error: The search took too long`; the rule makes the model narrow
+it with a state or session and retry rather than report that no bills matched.
+
 ### Roll calls linked through votes
 
 `get_rollcalls` returns roll calls linked to the bill directly and those linked through their

@@ -51,6 +51,14 @@ Then search:
   come from every state. Neither cap is signalled — a thin result is not proof the topic is
   unlegislated. Prefer one distinctive word, scope by `division_id` and a session, narrow by
   `subject`, and say which query ran.
+- A `notice` on the result means the list is partial: matching the `query` in bill titles took
+  too long, so only bills whose document text matched are listed (in markdown, a `> ` line). Say
+  the list covers document-text matches only, suggest the narrowing the notice names (a
+  `division_id` or `session_id`, or fewer, more distinctive words), and never present a partial
+  list as complete. It comes only on the first page, with `has_more: false`; do not page it.
+- A search that fails with `Error: The search took too long` needs narrowing, not a "no bills"
+  answer: get a `division_id` from `list_states` (or pass one `session_id`) and retry. When the
+  error says `session_name` matched several sessions, the `division_id` is the fix.
 - `status` is a partial match on the recorded status text: `"Passed"` matches every status
   containing it, which can record one chamber's passage rather than enactment. Report each bill's
   status as recorded; a `status` filter is not proof a bill became law. A status of exactly
@@ -165,6 +173,8 @@ For a topic, answer with a list instead of a brief:
   first. With a results card on screen, name the relevant few and say why each fits, rather than
   restating every row.
 - The query that ran, and "at least N" when `has_more` is true — `search_bills` returns no `total`.
+  With a `notice`, say the list covers document-text matches only and name the narrowing it
+  suggests.
 - An offer to brief any one of them.
 
 Close with what the brief could not establish — text that was unavailable or read only in part,
@@ -252,7 +262,8 @@ update without a tool call. For the details of a selected vote, find it with `ge
   argument set is wrong, not merely incomplete.
 - List pages are fitted under 25,000 characters: a page can hold fewer items than `limit`, with
   `has_more` true and, in markdown, a line beginning `_Showing N of the requested M`. Follow
-  `next_offset` while `has_more` is true; it resumes at the first item left out. Bill text comes
+  `next_offset` while `has_more` is true, even on an empty `search_bills` page (its bills changed
+  during the search); it resumes at the first item left out. Bill text comes
   in parts instead: pass `next_text_offset` as `text_offset` until it is `null`. Only a response
   ending in a truncation hint was cut at 25,000 characters; say what it lacks.
 - An `offset` past the end of `get_documents` or `get_rollcalls` returns `Error: Offset past end.`

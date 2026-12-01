@@ -68,6 +68,13 @@ in all. `subject`, `status`, and `sponsor_id` apply after the cap. Neither cap s
 response, so a short page is not evidence the state has no such legislation. Scope by state and
 session, try another distinctive word, and say which query ran.
 
+**A `notice` means the list is partial.** When the title-word match takes too long, the search can
+answer with only the bills whose document text matched, plus a `notice` (a `> ` line in markdown)
+naming what to add. Say the list covers document-text matches only, suggest that narrowing, and
+never present a partial list as complete. It comes only at `offset` 0, with `has_more: false`;
+do not page it. A broad search can instead fail with `Error: The search took too long`; retry with
+a `division_id` from `list_states` or a `session_id` rather than reporting no bills.
+
 To narrow further, add `status`, `subject` (exact match against the `subjects` array), or
 `sponsor_id`. `status` is a partial match on the recorded status text: `"Passed"` matches every
 status containing that word, which can record one chamber's passage rather than enactment. Report
@@ -339,6 +346,9 @@ The reverse direction — every bill a legislator sponsored — goes through `se
 | Asked for a legislator's chamber or district | `search_people` and `get_person` return neither, and `get_person`'s contact links are not a seat | Use the `show_official` seat line; when it has none, say they are not recorded. To separate several candidates by seat, dispatch `legislator-disambiguator` |
 | A count looks wrong | `search_bills` / `search_people` / `get_votes` / `get_person_votes` have no `total` | Report "at least N", or paginate to exhaustion |
 | A topic search finds nothing, or suspiciously little | `search_bills` full-text caps at 50 bills — nationwide unless scoped by `division_id` or a session — and uses 8 terms, silently | Try one distinctive word, scope by `division_id` and `session_id` / `session_name`; do not report absence from one query |
+| A `search_bills` result carries `notice` | Matching the `query` in titles took too long, so only document-text matches are listed, on one page with `has_more: false` | Say the list covers document-text matches only and suggest the narrowing the notice names; never present a partial list as complete |
+| `Error: The search took too long and was stopped before it finished.` from `search_bills` | A broad search passed the server's time limit; when it says `session_name "<name>" matched <n> sessions`, the name spans several states | Retry with a `division_id` from `list_states` (or one `session_id`), and a shorter or more exact query or a bill number where that fits |
+| An empty `search_bills` page with `has_more: true` | The page's bills changed between the server's reads | Keep following `next_offset` while `has_more` is true; it is not "no bills found" |
 | A topic search returns many off-topic bills | Each `query` word is matched separately and ORed | Use one distinctive word rather than a phrase |
 | `ids` rejected on a big batch | `search_people` `ids` caps at 100 | Chunk into batches of 100 |
 | `Rate limit exceeded. Retry in 60 seconds.` | More than 600 calls in a minute | Tell the user the limit was hit and that you will resume after a minute; wait a full minute, then continue at a slower pace |

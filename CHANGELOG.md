@@ -56,7 +56,7 @@ plugin's guidance, including updates made to match what the server returns.
 - Updated to match the server: the README's privacy section and `SECURITY.md` now say the server
   records the result each tool call returned, as its privacy policy has since 2026-11-25.
 - Updated to match the server: card URIs follow the server's new shells, `bill-workspace-v25`,
-  `legislator-record-v24` and `official-card-v16`; `bill-results-v19` is unchanged. Card photos
+  `legislator-record-v24` and `official-card-v16`. Card photos
   (`photo_url`, now `https://anthropic.cicada.guide/photos/<id>`), the PDF viewer and the privacy
   policy (`https://anthropic.cicada.guide/privacy`) load from `anthropic.cicada.guide`, and the
   docs no longer name `public.cicada.guide` as a live host.
@@ -69,6 +69,23 @@ plugin's guidance, including updates made to match what the server returns.
   The tool reference also notes that every input schema except `get_more_tools`'s declares
   `additionalProperties: false`, and that `get_more_tools` carries
   `annotations.title: "Get More Tools"`, `readOnlyHint: true` and `openWorldHint: false`.
+- Updated to match the server: the `search_bills` results card URI is now `bill-results-v20`,
+  which shows a partial answer's `notice` above the list.
+- Updated to match the server: a broad `search_bills` `query` whose title-word match takes too
+  long can answer with only the bills whose document text matched, carrying a new `notice` field
+  (a `> ` line in markdown) that says so and what to add. Every entry point that searches bills
+  now says to relay it: the list covers document-text matches only, suggest the narrowing the
+  notice names, and never present a partial list as complete. Such an answer comes only at
+  `offset` 0, with `has_more: false`, no `next_offset`, and possibly fewer than `limit` bills; the
+  tool reference, workflows and cards reference document it.
+- Updated to match the server: a `search_bills` timeout under a `session_name` that matched
+  several sessions, with no `division_id` or `session_id`, now says how many sessions it matched
+  and to add a `division_id` from `list_states`. The tool reference quotes both timeout texts, and
+  every entry point that searches bills says to narrow with a `division_id` (or a `session_id`) and
+  retry rather than report no bills. The troubleshooting page covers both cases.
+- Updated to match the server: a `search_bills` page can come back empty with `has_more: true`
+  when its bills changed during the search. The entry points now say to keep following
+  `next_offset` while `has_more` is true, even on an empty page.
 
 ## [0.12.8] - 2026-11-24
 

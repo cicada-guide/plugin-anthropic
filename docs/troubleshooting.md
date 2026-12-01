@@ -61,6 +61,20 @@ tool output truncates at 25,000 characters, with a pagination hint appended, and
 response is not the complete answer. Ask Claude to page through the rest, or narrow the request
 (one session, one chamber, a date range).
 
+## A bill search lists only some matches, or takes too long
+
+A broad topic search can take too long to match its words in bill titles. When some bills matched
+by their document text, the search returns those with a note saying only document-text matches are
+listed and the list does not continue to more pages; the results card shows the note above the
+list. Claude says the list is partial. Ask again with a state, or with fewer and more distinctive
+words, to search titles too.
+
+When the search cannot answer in part, it fails with
+`Error: The search took too long and was stopped before it finished.` and advice on what to narrow.
+When the message says a session name matched several sessions, a year such as "2025" matched
+sessions in many states: name the state. Otherwise name a state or session, use a shorter or more
+exact topic, or give the bill number.
+
 ## Tool errors
 
 Errors come back as tool results, not as a crash, in one of two shapes:

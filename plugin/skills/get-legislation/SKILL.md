@@ -351,6 +351,19 @@ bills. Nothing in the response signals either cap. Prefer one distinctive word (
 `"school choice programs"`), scope by `division_id` and a session, narrow with `subject`, and say
 which query actually ran. Never conclude a state has no legislation on a topic from one query.
 
+**A `notice` on a `search_bills` result means the list is partial.** When matching a `query`'s
+words in bill titles takes too long, the tool can return only the bills whose document text
+matched, with a `notice` field (a `> ` line in markdown) saying so and what to add. Say the list
+covers document-text matches only, suggest the narrowing the notice names (a `division_id` from
+`list_states` or a `session_id`, or fewer, more distinctive words), and never present a partial
+list as complete. It comes only on the first page, with `has_more: false` and no `next_offset`,
+and can hold fewer than `limit` bills; do not page it.
+
+**A `search_bills` call that fails with `Error: The search took too long` needs narrowing, not a
+"no bills" answer.** Get a `division_id` from `list_states` (or pass one `session_id`) and retry,
+with a shorter or more exact query or a bill number where that fits. When the error says
+`session_name` matched several sessions, the `division_id` is the fix.
+
 **`status` is a partial match on the recorded status text.** `status: "Passed"` matches every
 status containing that word, which can record passage of one chamber or a committee rather than
 enactment. Report each bill's `status` as recorded, and never present a `status` filter as proof
@@ -386,7 +399,9 @@ rather than retrying the same query. The exception is a page past the end: `get_
 `list_sessions`, and `get_rollcalls` answer an offset past their last item with `Error: Offset past
 end.`, and `get_rollcalls` can instead answer `No roll calls at offset <n>; bill <id> has <total>.`
 Both mean the list ended, not anything about the bill. Page with `next_offset` only while
-`has_more` is true and never compute an offset beyond it.
+`has_more` is true and never compute an offset beyond it. The other exception runs the opposite
+way: a `search_bills` page can come back empty with `has_more: true` when its bills changed during
+the search. Keep following `next_offset` while `has_more` is true, even on an empty page.
 
 **Pass `get_person_votes` a `cursor` only from its own `next_cursor`, exactly as given.** A
 cursor it cannot place fails with `Error: cursor is not a next_cursor from get_person_votes. Omit

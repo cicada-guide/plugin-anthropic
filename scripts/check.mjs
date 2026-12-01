@@ -346,6 +346,17 @@ const REQUIRED = [
     ],
   },
   {
+    // A partial answer arrives on one page with has_more false, so nothing else in the response
+    // stops a model from reporting it as every bill that matched.
+    rule: "search_bills notice means a partial list",
+    when: (t) => t.includes("`search_bills`"),
+    needs: [
+      /`notice`[^.]*\((?:a `> ` line in markdown|in markdown, a `> ` line)\)/,
+      /document-text matches only/,
+      /never present a partial list as complete/,
+    ],
+  },
+  {
     rule: "25,000-character truncation",
     // Anything that pages or reads text can meet a truncated response, not only prose that says so.
     when: (t) =>

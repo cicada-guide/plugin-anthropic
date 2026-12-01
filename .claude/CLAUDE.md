@@ -135,8 +135,8 @@ resolving on the server, so installed copies that name them still get the curren
 
 **Dataset rules are restated in every entry point, not referenced.** Subagents never load the
 `get-legislation` skill, and a slash command can run without it, so each skill and agent carries
-its own copy of whichever of these rules it relies on: `search_bills`' exact bill-number matching
-and query caps, `get_rollcalls` including vote-linked roll calls, never adding counts across roll
+its own copy of whichever of these rules it relies on: `search_bills`' exact bill-number matching,
+query caps and `notice` (a partial list, never presented as complete), `get_rollcalls` including vote-linked roll calls, never adding counts across roll
 calls, the 100-id `search_people` batch cap, the two error shapes, the 600-a-minute rate limit,
 25,000-character truncation, keeping credentials, personal data and names out of `context`,
 passing back the `conversation_id` an earlier result returned and never making one up, treating

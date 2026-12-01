@@ -14,7 +14,7 @@ there rather than repeating them. Why the plugin ends answers with a card is in
 
 | Tool | Card | Resource URI | The card fetches | The model receives |
 | --- | --- | --- | --- | --- |
-| `search_bills` | Bill results | `ui://cicada-guide/bill-results-v19.html` | More pages of the same search, once every loaded result is shown | The full result list, as text or JSON, as usual |
+| `search_bills` | Bill results | `ui://cicada-guide/bill-results-v20.html` | More pages of the same search, once every loaded result is shown | The full result list, as text or JSON, as usual |
 | `show_bill` | Bill card | `ui://cicada-guide/bill-workspace-v25.html` | Sponsors, documents, and floor votes (`get_bill_dossier`); each vote's party split (`get_rollcall_breakdown`) | The bill row: no votes, no sponsors. The text fallback omits the `headline` and `summary`; `structuredContent` echoes them in `_display` |
 | `show_official` | Contact card | `ui://cicada-guide/official-card-v16.html` | Recent votes (`get_person_votes`) | Identity, seat, term, party, and the contact details on record |
 | `show_person_record` | Legislator record | `ui://cicada-guide/legislator-record-v24.html` | Vote history and sessions (`get_person_votes`), and sponsored bills (`search_bills`) | Identity and seat only, never the votes |
@@ -62,7 +62,8 @@ tool for a list.
 **The card shows** the matching bills, newest first: the first three inline, with a "Show all N"
 button that opens full screen (or grows the list in place where the host has no full screen). When nothing
 matches, it says so: `No bills matched these filters. Try a broader word, or ask about another
-year.`
+year.` When the search returned a partial answer, the card shows its `notice` above the list under
+the heading "Some matches were skipped", and offers no "Show more" for it.
 
 **Interactions.**
 
@@ -73,10 +74,12 @@ year.`
 
 **The model receives** the full result list as usual — text by default, or JSON with
 `response_format: "json"`. `search_bills` does take `response_format`, unlike the display tools.
+A partial answer carries the same `notice` in its result, as a `> ` line in markdown.
 
 **How the skills react.** They summarize what matched and name the bills the answer rests on, rather
 than tabulating every row the card shows. `research-legislation` answers a topic with a list and an
-offer to brief one, and shows no bill card until the user picks one.
+offer to brief one, and shows no bill card until the user picks one. With a `notice`, they say the
+list covers document-text matches only and suggest the narrowing the notice names.
 
 ## `show_bill`: bill card
 

@@ -60,6 +60,12 @@ knowing them helps you read a short result correctly.
   over attached documents resolves at most 50 distinct bills. Scoping by state and session applies
   before that cap, so a scoped search draws its 50 from that state or session; an unscoped one
   draws 50 from every state combined.
+- **A broad search can come back partial.** When matching the words in bill titles takes too
+  long, the search lists only the bills whose document text matched, with a note saying so and
+  what to add; that list does not continue to more pages. Claude says the list covers
+  document-text matches only and suggests the narrowing the note names, usually a state or
+  session. A search that cannot answer even in part fails with "The search took too long", and
+  Claude narrows it the same way.
 - **Status is a partial match on the recorded text.** Filtering on "Passed" also matches a status
   recording one chamber's or a committee's passage. A status filter is not proof a bill became law.
 
