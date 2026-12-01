@@ -37,7 +37,7 @@ plugin's guidance, including updates made to match what the server returns.
   vote prediction and a member of Congress's vote. The live-server cases are gone. `llm` graders
   judge only the final reply; tool calls and the `context` string are checked by `tool_used` and
   `regex` graders. Run it from `plugin/` with
-  `claude plugin eval . --ablation with-without --judge-model sonnet --allow-tools ToolSearch Agent`;
+  `claude plugin eval . --ablation with-without --judge-model sonnet --allow-tools ToolSearch`;
   see [How to verify a change](docs/howto-verify-a-change.md#5-run-the-eval-suite).
 - `/cicada-guide:contact-legislator` and `/cicada-guide:research-legislation` each end with a short
   worked example: a request, the calls in order, and what the reply says and leaves out. The rule

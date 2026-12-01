@@ -145,7 +145,7 @@ times, with and without the plugin, and grades each answer, so it catches a rule
 session and breaks in the next. Run it after changing a skill or agent. From `plugin/`:
 
 ```bash
-claude plugin eval . --ablation with-without --judge-model sonnet --allow-tools ToolSearch Agent
+claude plugin eval . --ablation with-without --judge-model sonnet --allow-tools ToolSearch
 ```
 
 Add `--no-publish` to keep the HTML report on your machine instead of publishing it to claude.ai.
@@ -163,12 +163,12 @@ The first run in a checkout asks you to confirm that you trust the plugin.
   server; update it when the server changes a tool the cases use.
 - **`--judge-model sonnet`** grades the `llm` rubrics with a stronger model than the small default,
   which has failed correct answers.
-- **`--allow-tools ToolSearch Agent`** grants `ToolSearch`. Every case lists four built-in tools in
+- **`--allow-tools ToolSearch`** grants `ToolSearch`. Every case lists four built-in tools in
   `allowed_tools`: `Skill`, `Read`, `ToolSearch` and `Agent`. A run pre-approves the read-only
-  tools a case lists, which include `Skill`, `Read` and `Agent` but not `ToolSearch`, so
-  `ToolSearch` needs the grant; naming `Agent` too only repeats its pre-approval. `ToolSearch` loads
-  an MCP tool listed by name only, and `Agent` lets Claude hand a same-name question to the
-  `legislator-disambiguator` agent. The mocked `guide-public` tools need no grant.
+  tools a case lists, which include `Skill`, `Read` and `Agent` but not `ToolSearch`, so only
+  `ToolSearch` needs the grant. `ToolSearch` loads an MCP tool listed by name only, and `Agent`
+  lets Claude hand a same-name question to the `legislator-disambiguator` agent. The mocked
+  `guide-public` tools need no grant.
 - **`--ablation with-without`** makes the no-plugin baseline arm explicit. It is already the
   default when the target resolves to a plugin; the baseline shows what the plugin adds.
 - **`llm` graders judge `last_message`.** The judge sees only the first and last 12 trace lines,
