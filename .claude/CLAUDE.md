@@ -70,9 +70,8 @@ deployment or its private repo; treat the endpoint as a fixed external dependenc
 | `docs/` | `README.md` index, `architecture.md`, `troubleshooting.md` — human-facing, never loaded into a session |
 | `docs/solutions/` | Documented solutions to past problems, organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). Relevant when implementing or debugging in documented areas |
 | `scripts/` | `check.mjs` (offline invariants) and `check-live-tools.mjs` (docs against the live server) |
-| `plugin/evals/` | Eval cases for `claude plugin eval`, one directory each (`prompt.md` and `graders/`). See [How to verify a change](../docs/howto-verify-a-change.md#5-run-the-eval-suite) |
+| `plugin/evals/` | Eval cases for `claude plugin eval`, one directory each (`prompt.md` and `graders/`), and the mock `guide-public` server they run against in `mocks/`. See [How to verify a change](../docs/howto-verify-a-change.md#5-run-the-eval-suite) |
 | `plugin/assets/` | `logo.svg`, the plugin icon, a plain SVG |
-| `promptfoo/` | Opt-in promptfoo runner for `plugin/evals/`, with its own `package.json`. Reads the cases rather than copying them; never loaded by the plugin. See [docs/howto-run-promptfoo.md](../docs/howto-run-promptfoo.md) |
 | `.github/workflows/` | `check.yml` on every pull request; `live-tools.yml` nightly; `tag-release.yml` tags each version bump on `main` |
 | `.claude/skills/`, `.claude/agents/` | Maintainer harness (orchestrator, procedures, agents) — not shipped, never loaded by installed users |
 

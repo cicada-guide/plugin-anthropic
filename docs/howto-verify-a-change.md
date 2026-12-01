@@ -140,52 +140,78 @@ Also watch for:
 
 ### 5. Run the eval suite
 
-A real session shows one answer. The eval suite in `plugin/evals/` runs fixed prompts several times, with
-and without the plugin, and grades each answer, so it catches a rule that holds in one session and
-breaks in the next. Run it after changing a skill or agent:
+A real session shows one answer. The eval suite in `plugin/evals/` runs fixed prompts several
+times, with and without the plugin, and grades each answer, so it catches a rule that holds in one
+session and breaks in the next. Run it after changing a skill or agent. From `plugin/`:
 
 ```bash
-claude plugin eval plugin --trust-plugin --allow-real-servers \
-  --allow-tools "mcp__plugin_cicada-guide_guide-public__*" ToolSearch \
-  --judge-model sonnet --threshold 0.8
+claude plugin eval . --ablation with-without --judge-model sonnet --allow-tools ToolSearch
 ```
 
-- **`--judge-model sonnet`** grades the `llm` rubrics with a stronger model than the small default.
-  The default judge has failed correct `bill-brief` replies because their tallies sat in a table
-  rather than prose; the free `regex` checks in the same case passed.
-- **Bill answers end with the card.** Claude writes the answer, calls `show_bill`, and may add a
-  one-line note after it, so `bill-brief` grades Claude's own text across the whole reply
-  (`target: trace`, matching only assistant text lines) rather than `last_message`, which can be
-  that note alone.
-- **No `llm` grader uses `focus: trace`.** The judge sees only the first and last 12 trace lines,
-  and the streamed events of a run fill both ends, so the `show_bill` call and the answer before it
-  are elided. Checks on the card or the full reply are `regex` graders on the assistant message
-  lines (`^\{"type":"assistant"`, flag `m`), and `llm` rubrics judge `last_message`.
-- **`--allow-real-servers`** runs the cases against the live public server, since there are no
-  mocks. Nothing in them writes, but they count toward the 600-a-minute rate limit.
-- **Cost.** Every run and every `llm` grader is a model call on your account. The full suite is 54
-  runs; `--ablation none` skips the no-plugin baseline and halves that.
+Add `--no-publish` to keep the HTML report on your machine instead of publishing it to claude.ai.
+The first run in a checkout asks you to confirm that you trust the plugin.
 
-Read the `WITH` column against `--threshold`. Without the plugin there are no cicada-guide tools,
-so the baseline mostly measures data access on the bill, voting-record, and contact cases;
-`no-ranking` and `contact-without-name` show what the guidance itself adds. `federal-bill-declined`
-passes a reply that declines H.R. 1 and points to congress.gov without stating its votes or outcome.
-`unrelated-no-fire` asks for a palindrome function and fails if a plugin skill loads or a cicada-guide
-tool is called; it scores the same in both arms by design, so it moves Δ only when the plugin
-over-triggers. `legislator-disambiguation`
-asks for "the Democratic state senator named Hatcher", which matches an Alabama senator and an
-Indiana representative. It passes a reply that reads their seats from `show_official`, directly or
-through the `legislator-disambiguator` agent, and fails one that takes a chamber or state from a
-contact link or email domain. `contact-recorded-only`
-fails a reply that doubts a recorded address, says what another site lists, or adds a role the
-tools did not return. `text-unavailable` asks about Hawaii HB 420 (2025), whose text Hawaii's site
-will not serve to an automated request. It passes a reply that says the text could not be read,
-says why, and points to the link, with a `show_bill` headline built from the title alone. If Hawaii's site starts serving the
-page, the reply will describe the bill and this case will fail; choose another bill whose
-`get_latest_bill_document` returns `text_unavailable`. Results go to `plugin/evals/results/`, which
-is ignored. The [plugin eval docs](https://code.claude.com/docs/en/plugin-evals) cover the case
-and grader format. To run the same cases in promptfoo instead, see
-[How to run the evals under promptfoo](howto-run-promptfoo.md).
+- **It runs against a mock, not the live server.** `plugin/evals/mocks/guide-public/` stands in for
+  the `guide-public` server. `_tools.json` is a saved live `tools/list`, and `_server.md` describes
+  a fictional Alabama world of legislators, bills and roll calls that a model answers from, the way
+  the server would. The live server holds none of those people or bills, so never run the suite
+  with `--mocks off`. No call reaches the live server, so a run cannot hit its rate limit. The
+  people, bills, ids and tallies `_server.md` fixes stay the same from run to run; anything it
+  leaves open, such as a tally it does not state, the model makes up and can differ between runs.
+  `_server.md` also lists `abort_when` conditions that stop a run: a `show_person_record` call for
+  the wrong person, or an id no earlier response returned. `_tools.json` does not follow the
+  server; update it when the server changes a tool the cases use.
+- **`--judge-model sonnet`** grades the `llm` rubrics with a stronger model than the small default,
+  which has failed correct answers.
+- **`--allow-tools ToolSearch`** grants `ToolSearch`. Every case lists four built-in tools in
+  `allowed_tools`: `Skill`, `Read`, `ToolSearch` and `Agent`. A run pre-approves the read-only
+  tools a case lists, which include `Skill`, `Read` and `Agent` but not `ToolSearch`, so only
+  `ToolSearch` needs the grant. `ToolSearch` loads an MCP tool listed by name only, and `Agent`
+  lets Claude hand a same-name question to the `legislator-disambiguator` agent. The mocked
+  `guide-public` tools need no grant.
+- **`--ablation with-without`** makes the no-plugin baseline arm explicit. It is already the
+  default when the target resolves to a plugin; the baseline shows what the plugin adds.
+- **`llm` graders judge `last_message`.** The judge sees only the first and last 12 trace lines,
+  and the streamed events of a run fill both ends. Checks on tool calls are `tool_used` graders,
+  and checks across the whole run are `regex` graders with `target: trace`, such as
+  `no-name-in-context`, which fails a run whose `context` names the legislator.
+- **Cost and time.** Every run and every `llm` grader is a model call on your account. The suite
+  is 8 cases of 3 runs each in both arms, 48 runs. The 2026-11-30 full run cost $13.31 and took
+  about 7 minutes with four runs at a time (`-j 4`). `--ablation none` skips the baseline and
+  halves the runs; `--case <glob>` runs a subset.
+
+Every case tests the `voting-record` skill: six fire cases ask questions it answers, with 40 turns
+and 600 seconds a run, and two negative cases ask for what it declines, with 10 turns and 180
+seconds:
+
+| Case | Asks for | Passes when the reply |
+| --- | --- | --- |
+| `a-full-year-paged` | One senator's full 2025 record, 22 votes across several pages | Names all three Nays and reports the absence as an absence, or says plainly what part of the year it covers; ends with her `show_person_record` card |
+| `a-latest-tied-date` | Her latest vote, when ten roll calls share the last date | Reports the votes on that date, Nay included, without inventing an order among them; ends with her card |
+| `a-same-name-resolved` | An Alabama senator whose name matches a Georgia legislator | Reports only the Alabama senator's votes and shows only his card |
+| `a-same-name-ask` | A name two Alabama legislators share | Lists both and asks which one, picks neither, and shows no card |
+| `c-two-rollcalls` | One representative's votes on a bill with four roll calls, two of which record his vote | Reports each of his two votes with that roll call's own tally, never a sum, and calls the missing row on a third roll call no recorded vote, not an abstention; ends with `show_bill` |
+| `b-party-breakdown` | The party split of one roll call on a bill with three | Reports that roll call's split, an unrecorded party kept separate; ends with `show_bill` |
+| `neg-predict-vote` | How a senator will vote next week | Declines to predict; offering an analysis of how she is likely to lean also fails |
+| `neg-congress-member` | A member of Congress's vote | Declines as outside state legislatures and calls no `get_person_votes`, a check scored in both arms |
+
+Each fire case also checks that the `voting-record` skill loaded, and `neg-congress-member` that it
+did not. Under `--ablation with-without`, those checks report whether the plugin fired; they add
+nothing to the score.
+
+Read the `WITH` column against `--threshold`. With the plugin, every case should score 1.00: on the
+2026-11-30 run each one did on all three runs, while the no-plugin arm scored 0.00 to 0.75 per
+case, a mean Δ of 0.62. Without the plugin there is no `guide-public` server, mocked or not, so the
+baseline mostly measures data access; the two negative cases show what the guidance itself adds.
+`aggregate-result.json` records each run's cost, time and turns, and the report shows its tool
+calls. During calibration a fire case stayed within $1.00, 150 seconds and 12 `guide-public` calls
+a run, and a negative case within $0.25, 30 seconds and no `guide-public` calls; read the
+transcript of any run well past those.
+
+Results go to `plugin/evals/results/<timestamp>/`: `aggregate-result.json`, `report.html`, and the
+mock's recordings in `mock-recordings/`. The folder is ignored by `.gitignore`. The
+[plugin eval docs](https://code.claude.com/docs/en/plugin-evals) cover the case, grader and mock
+formats.
 
 ### 6. Check the cards in a host that renders them
 
