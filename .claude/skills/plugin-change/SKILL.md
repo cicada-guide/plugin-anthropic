@@ -57,6 +57,9 @@ r '(?i)bill[\s-]+number(s\s+match|\s+matching\s+is)\s+exact'; r '`HB\s+314`[^.]*
 r 'Pass\s+the\s+number\s+with\s+its\s+chamber\s+prefix'
 # search_bills query caps
 r 'at\s+most\s+50\s+distinct\s+bill'; r 'first\s+8\s+terms'
+# search_bills notice means a partial list (check.mjs requires all three)
+r '`notice`[^.]*\((a\s+`>\s`\s+line\s+in\s+markdown|in\s+markdown,\s+a\s+`>\s`\s+line)\)'
+r 'document-text\s+matches\s+only'; r 'never\s+present\s+a\s+partial\s+list\s+as\s+complete'
 # get_rollcalls includes roll calls linked through votes (not checked by check.mjs)
 r 'linked_via'
 # never add counts across roll calls

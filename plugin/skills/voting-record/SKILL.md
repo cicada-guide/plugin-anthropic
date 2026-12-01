@@ -198,10 +198,10 @@ Report each roll call's own `counts`; never add counts across roll calls.
    or a session, not with a topic `query`: every filter must match, so a `bill` and `query` search
    returns only bills matching both. When one comes back empty, search again without `query`. A
    `query` also resolves at most 50 distinct bills by document text and uses only the first 8 terms,
-   with no signal in the response. A `notice` on a `query` result means the list is partial: only
-   bills whose document text matched are listed, on one page with `has_more: false`. Say the list
-   covers document-text matches only, give the narrowing the notice names, and never present a
-   partial list as complete. A search that fails with `Error: The search took too long` needs
+   with no signal in the response. A `notice` on a `query` result (a `> ` line in markdown) means
+   the list is partial: only bills whose document text matched are listed, on one page with
+   `has_more: false`. Say the list covers document-text matches only, give the narrowing the
+   notice names, and never present a partial list as complete. A search that fails with `Error: The search took too long` needs
    narrowing, not a "no bills" answer: retry with a `division_id` from `list_states` (or one
    `session_id`), the fix when the error says `session_name` matched several sessions.
 2. Resolve the person as in Path A step 1, including the jurisdiction check. Never pick one
