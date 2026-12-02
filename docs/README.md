@@ -26,7 +26,7 @@ Using the plugin:
 Changing the plugin:
 
 - [Verify a change](howto-verify-a-change.md): the offline checks, the live tools check, loading
-  a checkout into a real session, and the eval suite.
+  a checkout into a real session, and checking the cards.
 - [Add a command or agent](howto-add-a-command-or-agent.md): the files, frontmatter, and rules a
   new entry point must carry.
 - [Update the tool docs](howto-update-tool-docs.md): reconcile the three tool lists when the

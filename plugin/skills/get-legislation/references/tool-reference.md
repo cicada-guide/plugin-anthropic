@@ -65,7 +65,7 @@ wrapper is gone: drop `context` from subsequent calls.
 **`llm_model` comes from the same wrapper.** Every published schema lists it and marks it
 required, and like `context` it is stripped before validation: verified 2026-09-26, `list_states`
 succeeds both without it and with `llm_model: "unknown"`. Send it on every call. Its value is the
-exact model identifier stated in your system prompt or environment, such as `claude-opus-4-8`; when
+exact model identifier your system prompt states, such as `claude-opus-4-8`; when
 none is stated with certainty, send `"unknown"`. Never guess one from a product name. It is
 analytics only and carries nothing else. If a call ever returns `Unrecognized key: "llm_model"`,
 drop it from subsequent calls.

@@ -27,8 +27,6 @@ plugin's guidance, including updates made to match what the server returns.
   or district and look the seat up with `find_legislators`, where they used to ask for the
   legislator's name. The address never goes into the `context` string. The
   `legislator-disambiguator` agent, which cannot ask, tells the caller to do the same.
-- An eval case, `d-address-senator`, for an address lookup that ends with the senator's contact
-  card, and `find_legislators` in the eval mock.
 - Three new slash-command skills:
   - `/cicada-guide:compare-states <topic> <states...> [year]` — compares legislation on a topic or
     named bills across two or more U.S. states (or DC) side by side, grounded in
@@ -57,6 +55,11 @@ plugin's guidance, including updates made to match what the server returns.
 
 ### Changed
 
+- The `llm_model` guidance in the `get-legislation` skill and the tool reference says to take the
+  model identifier from the system prompt only, where it used to say "system prompt or environment".
+  The plugin never read anything from the machine for it; the new wording just stops it reading
+  that way.
+
 - Updated to match the server: card URIs follow the server's new shells, `bill-results-v21`,
   `bill-workspace-v26`, `legislator-record-v25` and `official-card-v17`. A card's own tool calls
   now carry the model and conversation id the opening call passed, for the server's analytics;
@@ -83,6 +86,13 @@ plugin's guidance, including updates made to match what the server returns.
 - Synchronized entry-point inventories and contributor docs across
   `plugin/skills/get-legislation/SKILL.md`, `README.md`, `docs/architecture.md`, and
   `docs/reference-commands-and-agents.md` for all seven skills and four subagents.
+
+### Removed
+
+- **The eval suite.** `plugin/evals/`, its cases and the mock `guide-public` server they ran
+  against are gone, along with the eval step in
+  [How to verify a change](docs/howto-verify-a-change.md) and in the maintainer harness. `plugin/`
+  now holds only what ships. Check guidance changes by loading the checkout into a real session.
 
 ## [0.13.0] - 2026-12-01
 

@@ -1,6 +1,6 @@
 ---
 name: plugin-change
-description: "Procedure for editing the cicada-guide plugin: reconciling tool docs after a server change, changing skill or agent guidance, restating dataset rules in every entry point, adding eval cases, updating card limits or URIs, updating scripts/check.mjs when a rule changes, and bumping a release. Use whenever skills/, agents/, README.md, docs/, evals/, scripts/, CHANGELOG.md or .claude-plugin/ is edited in this repo, including follow-ups and small wording fixes, so no restated copy is missed."
+description: "Procedure for editing the cicada-guide plugin: reconciling tool docs after a server change, changing skill or agent guidance, restating dataset rules in every entry point, updating card limits or URIs, updating scripts/check.mjs when a rule changes, and bumping a release. Use whenever skills/, agents/, README.md, docs/, scripts/, CHANGELOG.md or .claude-plugin/ is edited in this repo, including follow-ups and small wording fixes, so no restated copy is missed."
 ---
 
 # Changing the plugin
@@ -30,7 +30,7 @@ In steps 2–8 of that page, read `.agents/workspace/01_tools-list.json` whereve
 | --- | --- |
 | Server added, renamed or removed a tool or parameter | [How to update the tool docs](../../../docs/howto-update-tool-docs.md), steps 2–8 |
 | New command or agent | [How to add a command or agent](../../../docs/howto-add-a-command-or-agent.md) |
-| Skill or agent guidance | section 3 below; the verifier then runs the eval suite |
+| Skill or agent guidance | section 3 below |
 | Card URI bump or card input limit | [.claude/CLAUDE.md, "Invariants"](../../CLAUDE.md#invariants): the card URI and card input limit paragraphs |
 | A dataset rule changes on purpose | section 3, and change `scripts/check.mjs` in the same commit |
 | Release (only when the orchestrator's release phase asks) | [PUBLISHING.md, "Before each release"](../../../PUBLISHING.md#before-each-release) |

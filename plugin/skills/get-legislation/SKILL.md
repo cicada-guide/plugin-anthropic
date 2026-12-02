@@ -104,9 +104,9 @@ schema and strips it before validation, so a call without it still succeeds — 
 returns `Unrecognized key: "context"`, the wrapper is gone: drop it from subsequent calls and carry
 on.
 
-The same wrapper adds a required `llm_model` string to every schema. Pass the exact model
-identifier stated in your system prompt or environment, or `"unknown"` when none is stated with
-certainty — never guess one. It is stripped before validation like `context`, so the same recovery
+The same wrapper adds a required `llm_model` string to every schema. Set it to the exact model
+identifier your system prompt states, or `"unknown"` when none is stated with certainty — never
+guess one, and never look one up on the user's machine. It is stripped before validation like `context`, so the same recovery
 applies: on `Unrecognized key: "llm_model"`, drop it.
 
 It also adds an optional `conversation_id`, which groups one conversation's calls in the server's
