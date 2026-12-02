@@ -219,6 +219,8 @@ Term dates are `2022-11-08` to `2026-11-03`.
 ## Cards
 
 `show_bill` with a valid id, `headline` (1–120 characters) and `summary` returns a short text
-confirming the card rendered, with the bill number, title, status and floor votes. `show_person_record`
-and `show_official` return the text described above. `show_official`'s `latitude` and `longitude`
-change nothing in its text: the result never repeats them. `get_more_tools` returns an empty list.
+confirming the card rendered, with the bill number, title, status and floor votes.
+`show_official` with a valid id returns a first line confirming the contact card rendered in the
+host, followed by the text described above. `show_person_record` returns the text described above.
+`show_official`'s `latitude` and `longitude` change nothing in its text: the result never repeats
+them. `get_more_tools` returns an empty list.
