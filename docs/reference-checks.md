@@ -123,10 +123,10 @@ Applies to entry points.
 - Fix: add the file, or remove the directory. Any directory under `plugin/skills/` counts as a skill.
 
 **The file opens with frontmatter.** The first line is `---`, and a later line `---` closes the
-block. The match expects LF line endings.
+block. Both LF and CRLF (`\r?\n`) line endings are accepted (LF is preferred).
 - Message: `<file>:1: missing YAML frontmatter`
-- Fix: add the block. If it is there, check for a leading blank line, a byte-order mark, or CRLF
-  line endings.
+- Fix: add the block. If it is there, check for a leading blank line, a byte-order mark, or a
+  missing newline after the closing `---`.
 
 Keys are read from lines of the form `key: value`, lowercase letters and hyphens only.
 

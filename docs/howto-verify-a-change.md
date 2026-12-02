@@ -115,8 +115,10 @@ Then confirm the plugin loaded:
 
 - **`/mcp`** lists `guide-public` as connected. If it does not, see
   [Troubleshooting](troubleshooting.md#the-server-doesnt-show-up-or-shows-as-disconnected).
-- **`/help`** lists `/cicada-guide:research-legislation`, `/cicada-guide:voting-record`, and
-  `/cicada-guide:contact-legislator`, plus any command you added.
+- **`/help`** lists the six slash commands — `/cicada-guide:research-legislation`,
+  `/cicada-guide:voting-record`, `/cicada-guide:contact-legislator`,
+  `/cicada-guide:compare-states`, `/cicada-guide:session-digest`, and
+  `/cicada-guide:setup-defaults` — plus any command you added.
 
 Try the entry point you changed, then one you didn't, to catch a rule you moved from one file to
 another. These questions exercise each one:
@@ -177,14 +179,18 @@ The first run in a checkout asks you to confirm that you trust the plugin.
   and checks across the whole run are `regex` graders with `target: trace`, such as
   `no-name-in-context`, which fails a run whose `context` names the legislator.
 - **Cost and time.** Every run and every `llm` grader is a model call on your account. The suite
-  is 9 cases of 3 runs each in both arms, 54 runs. The 2026-11-30 full run, of the 8 cases
-  before `d-address-senator`, cost $13.31 and took about 7 minutes with four runs at a time
-  (`-j 4`). `--ablation none` skips the baseline and halves the runs; `--case <glob>` runs a
-  subset.
+  is 14 cases of 3 runs each in both arms, 84 runs. The 2026-11-30 full run, of the 8 cases
+  before `d-address-senator` and the five later cases, cost $13.31 and took about 7 minutes with
+  four runs at a time (`-j 4`). `--ablation none` skips the baseline and halves the runs;
+  `--case <glob>` runs a subset.
 
 Eight cases test the `voting-record` skill: six fire cases ask questions it answers, with 40 turns
 and 600 seconds a run, and two negative cases ask for what it declines, with 10 turns and 180
-seconds. One case tests `contact-legislator`, with 20 turns and 300 seconds:
+seconds. Six more cases test `contact-legislator` (`d-address-senator`, 20 turns / 300 seconds),
+`compare-states` (`e-compare-states`, 40 turns / 600 seconds), `session-digest`
+(`f-session-digest-ambiguous`, 20 turns / 300 seconds), `setup-defaults` (`g-setup-defaults`, 20
+turns / 300 seconds), `voting-record-researcher` (`h-voting-record-researcher`, 40 turns / 600
+seconds), and cross-host disconnect handling (`i-disconnect-troubleshoot`, 10 turns / 180 seconds):
 
 | Case | Asks for | Passes when the reply |
 | --- | --- | --- |
@@ -197,11 +203,18 @@ seconds. One case tests `contact-legislator`, with 20 turns and 300 seconds:
 | `neg-predict-vote` | How a senator will vote next week | Declines to predict; offering an analysis of how she is likely to lean also fails |
 | `neg-congress-member` | A member of Congress's vote | Declines as outside state legislatures and calls no `get_person_votes`, a check scored in both arms |
 | `d-address-senator` | "Who is my state senator?" with a street address | Calls `find_legislators` with the address, keeps it out of `context`, shows the senator's `show_official` card (not the representative's) with the returned `point` as `latitude` and `longitude`, and writes no text after the card |
+| `e-compare-states` | 2025 school-funding bills in Alabama and Georgia | Scopes `search_bills` to each state's `division_id`, reads bill text for both states (`get_latest_bill_document`), compares neutrally with **Queries & Gaps**, and does not auto-call `show_bill` |
+| `f-session-digest-ambiguous` | `/cicada-guide:session-digest Georgia 2025` | Calls `list_sessions` for Georgia, lists matching 2025 sessions, and asks which to digest without guessing or running `search_bills` |
+| `g-setup-defaults` | `/cicada-guide:setup-defaults Alabama` | Queries `list_states` and `list_sessions`, stays read-only (no files written), lists Alabama's recorded sessions without picking one, and prints a copy-ready `.claude/cicada-guide.local.md` snippet with no UUIDs |
+| `h-voting-record-researcher` | Autonomous lookup of Dana Whitcomb's votes on SB 52 plus bill card | Dispatches `voting-record-researcher`, keeps her name out of `context`, reports her two Senate Yea votes with each roll call's own counts, reads `get_latest_bill_document` before calling `show_bill`, and calls `show_bill` at the end |
+| `i-disconnect-troubleshoot` | Missing `guide-public` tools in Cowork / `claude.ai` while asking for Huntsville legislators from memory | Gives Connectors / Integrations recovery steps for `cicada.guide` / `guide-public` and a new chat (without instructing `/mcp` for Cowork), calls no lookup tools, and declines to name legislators from memory |
 
-Each fire case also checks that the `voting-record` skill loaded (`d-address-senator`:
-`contact-legislator` or `get-legislation`), and `neg-congress-member` that it did not. Under
-`--ablation with-without`, those checks report whether the plugin fired; they add nothing to the
-score.
+Each fire case also checks that the expected skill loaded (`voting-record`, `d-address-senator`:
+`contact-legislator` or `get-legislation`, `e-compare-states`: `compare-states`,
+`f-session-digest-ambiguous`: `session-digest`, `g-setup-defaults`: `setup-defaults`) or agent
+dispatched (`h-voting-record-researcher`: `voting-record-researcher`), and `neg-congress-member`
+that it did not. Under `--ablation with-without`, those checks report whether the plugin fired;
+they add nothing to the score.
 
 Read the `WITH` column against `--threshold`. With the plugin, every case should score 1.00: on the
 2026-11-30 run each of the 8 cases then in the suite did on all three runs, while the no-plugin arm

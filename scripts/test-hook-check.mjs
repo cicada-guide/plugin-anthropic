@@ -15,9 +15,12 @@ test("runHook skips check on non-plugin paths and invalid JSON, propagates failu
   let called = 0;
   assert.equal(runHook("", () => (++called, 1)), 0);
   assert.equal(runHook("{not-json", () => (++called, 1)), 0);
+  assert.equal(runHook("null", () => (++called, 1)), 0);
   assert.equal(runHook(JSON.stringify({ tool_input: { file_path: "README.md" } }), () => (++called, 1)), 0);
   assert.equal(called, 0);
   assert.equal(runHook(JSON.stringify({ tool_input: { file_path: "plugin\\skills\\x\\SKILL.md" } }), () => (++called, 0)), 0);
   assert.equal(called, 1);
+  assert.equal(runHook("\uFEFF" + JSON.stringify({ tool_input: { file_path: "plugin/agents/a.md" } }), () => (++called, 0)), 0);
+  assert.equal(called, 2);
   assert.equal(runHook(JSON.stringify({ tool_input: { file_path: "plugin/agents/a.md" } }), () => 1), 1);
 });

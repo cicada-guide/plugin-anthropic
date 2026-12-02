@@ -616,9 +616,9 @@ Columns: **SL** `get-legislation`, **BR** `research-legislation`, **VR** `voting
 | `search_bills` `notice` means a partial list (document-text matches only; never present as complete) | ✓ | ✓ | ✓ | — | ✓ | ✓ | — | ✓ | — | ✓ | ✓ | Files that mention `search_bills` |
 | `status` is a partial match, not proof of enactment | ✓ | ✓ | — | — | ✓ | ✓ | — | — | — | ✓ | — | Review |
 | `governor_action` is the state's general rule; never compute a date from it | ✓ | ✓ | — | — | ✓ | — | — | ✓ | — | ✓ | — | Files that mention `governor_action` |
-| `get_rollcalls` includes vote-linked roll calls (`linked_via`) | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | — | ✓ | Review |
+| `get_rollcalls` includes vote-linked roll calls (`linked_via`) | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | ✓ | ✓ | Review |
 | Never add counts across roll calls | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | ✓ | ✓ | Files that mention `get_rollcalls` |
-| `null` counts mean not recorded, not a 0-0 vote | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | — | ✓ | Review |
+| `null` counts mean not recorded, not a 0-0 vote | ✓ | ✓ | ✓ | — | — | — | — | ✓ | — | ✓ | ✓ | Review |
 | `search_people` `ids` in batches of up to 100 | ✓ | ✓ | — | — | — | — | — | ✓ | ✓ | ✓ | ✓ | Files that pass `ids` to `search_people` |
 | Chamber and district only from `show_official` or `show_person_record` | ✓ | — | ✓ | ✓ | — | — | — | ✓ | ✓ | — | ✓ | Review |
 | Same-name rows are different people | ✓ | — | ✓ | ✓ | — | — | — | — | ✓ | — | ✓ | Review |

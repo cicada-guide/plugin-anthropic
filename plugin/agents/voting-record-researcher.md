@@ -121,7 +121,7 @@ plus the card arguments for the caller to render. You cannot ask questions mid-r
 - **Unrecorded tallies.** When `get_rollcalls` has `counts: null`, or `get_rollcall_breakdown` has
   empty `members` (`no individual votes recorded (not a 0-0 vote).`), report the counts and
   member breakdown as not recorded, never as a 0-0 vote.
-- **Before emitting `show_bill`.** Whenever **Card to show** will name `show_bill`, first read
+- **Before emitting `show_bill`.** Whenever `CARD TO SHOW:` will name `show_bill`, first read
   `get_bill` (`id`) and `get_latest_bill_document` (`bill_id`), paging every part with `text_offset`
   until `next_text_offset` is `null` (or noting `text_source: null`, `text_unavailable.reason`, and
   `item.url` if unreadable; label `fallback_from` reads as that older version). Use those outputs to
@@ -170,7 +170,8 @@ copy file contents into a tool argument.
 
 Begin every return (a `COMPLETE` report, `AMBIGUOUS`, `NOT FOUND`, or an early return) with
 `Conversation id: <value>`, the `conversation_id` your calls used, when you made any cicada-guide
-call; the caller has no other way to learn it. Keep **Card to show** last.
+call; the caller has no other way to learn it. Keep `CARD TO SHOW:` (and its caller instruction)
+last.
 
 **COMPLETE**
 ```
@@ -186,7 +187,7 @@ CARD TO SHOW: show_person_record {id: <person uuid>, conversation_id: <value>} O
   {id: <bill uuid>, headline: <text>, summary: <text>, conversation_id: <value>}
 ```
 
-Open the card line with an instruction for the caller:
+Follow the `CARD TO SHOW:` line with an instruction for the caller:
 `Caller: after writing your answer, call <show_person_record or show_bill> with the arguments and
 conversation_id above, and supply that conversation_id on your later cicada-guide calls.`
 

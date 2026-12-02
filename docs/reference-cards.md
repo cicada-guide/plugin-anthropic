@@ -137,8 +137,10 @@ for a voter after reading the bill.
   card renders both as text, so markdown does not render.
 
 Which entry points pass them: `get-legislation`, `research-legislation`, and `voting-record`
-whenever they show a bill. `bill-brief-researcher` returns a suggested headline and summary on its
-**Card to show** line for the main conversation to pass.
+whenever they show a bill, and `compare-states` and `session-digest` when the user asks to show
+one focal bill. `bill-brief-researcher` and `multi-state-researcher` (when showing one focal bill)
+return a suggested `headline` and `summary` on **Card to show**, and `voting-record-researcher`
+returns them on `CARD TO SHOW:`, for the main conversation to pass.
 
 ### The title plate
 

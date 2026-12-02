@@ -80,8 +80,10 @@ was specified; read each result's session before reporting.
   unread part under **Gaps**. When `fallback_from` is present, label what you read as that older
   version by status and date and give `fallback_from.item.url` for the newest version. Use
   `get_documents` when listing older versions; `read_pdf_bytes` returns PDF bytes, not text.
-- If `get_rollcalls` is called, report each roll call's own `counts` (`null` means not recorded) and
-  never add counts across roll calls; state passage only where `description` or `status` says it.
+- If `get_rollcalls` is called, page with `next_offset` while `has_more` is true; it includes
+  roll calls linked through their votes (`linked_via: "votes"`). Report each roll call's own
+  `counts` (`null` means not recorded, not a 0-0 vote) and never add counts across roll calls; state
+  passage only where `description` or `status` says it.
 - If `search_people` with `ids` is called, resolve in batches of at most 100 and check
   `unresolved_ids`. Never loop `get_person`.
 
@@ -150,6 +152,8 @@ Return these sections in order:
    title/record when text could not be read). When showing one focal bill, open with:
    `Caller: after writing your answer, call show_bill with the id, headline, summary, and
    conversation_id below, and pass that conversation_id on your later cicada-guide calls.`
+   followed by:
+   `show_bill {id: <bill uuid>, headline: <text>, summary: <text>, conversation_id: <value>}`
 
 ## Edge cases
 
