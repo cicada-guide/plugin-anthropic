@@ -18,8 +18,11 @@ legislator's record — read `references/workflows.md` for the call sequence. Fo
 a legislature passes a bill — the governor's deadline, a pocket veto, the effective date — read
 `references/governor-action.md`.
 
-If no cicada-guide tools are available, say the `guide-public` server isn't connected, suggest
-checking `/mcp` and starting a new session, and don't answer from general knowledge.
+If no `guide-public` (`cicada-guide`) tools are available in this session, say they are not
+connected and decline answering from memory or web search. In **Claude Code**, tell the user to
+check `/mcp` and start a new session. In **claude.ai** or **Cowork**, tell them to open
+**Connectors** / **Integrations**, verify `cicada.guide` / `guide-public` is enabled and
+connected (completing any optional sign-in prompt if shown), and start a new chat.
 
 ## Scope — check this before calling anything
 
@@ -202,7 +205,7 @@ a host that renders no card, report from the text fallback as usual.
 "Show more"; tapping a result posts a request to show that bill (below). Summarize what matched
 rather than tabulating every row.
 
-**Always pass `show_bill` both a `headline` and a `summary`, written for a voter.** Both are
+**Always call `show_bill` with both a `headline` and a `summary`, written for a voter.** Both are
 required; a call without either fails with `-32602`. The card renders both as text, so markdown
 does not render. Read the bill first, then write them from `get_latest_bill_document` text:
 

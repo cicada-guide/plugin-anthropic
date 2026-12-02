@@ -161,5 +161,8 @@ to display one yourself: your output is not rendered to the user, so the caller 
 - **Candidate with no votes.** Report them as unverifiable rather than excluding them; absence of
   data is not evidence of the wrong person.
 - **Every id in a batch misses.** `unresolved_ids` lists them all: report that plainly.
-- **No cicada-guide tools available.** Return immediately saying the `guide-public` server isn't
-  connected and that `/mcp` and a new session are the fix. Do not answer from general knowledge.
+- **No cicada-guide tools available.** Return immediately saying `guide-public` tools are not
+  available in this session and declining to answer from memory or web search: in Claude Code,
+  check `/mcp` and start a new session; in claude.ai or Cowork, open **Connectors** /
+  **Integrations**, verify `cicada.guide` / `guide-public` is enabled and connected (completing
+  any optional sign-in prompt if shown), and start a new chat.

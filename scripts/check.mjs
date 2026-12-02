@@ -281,6 +281,20 @@ for (const file of docFiles) {
   }
 }
 
+// Anthropic's directory scanner flags `pass` immediately before `show` (for example
+// `pass \`show_bill\``) as a false-positive `pass show` credential pattern.
+const PASS_BEFORE_SHOW = /\bpass\s+`?show(?=_|\b)/gi;
+for (const file of docFiles.filter((f) => f.startsWith(`${PLUGIN_DIR}/`))) {
+  const text = read(file);
+  for (const m of text.matchAll(PASS_BEFORE_SHOW)) {
+    fail(
+      file,
+      lineOf(text, m.index),
+      `"${m[0].replace(/\s+/g, " ")}" puts "pass" before "show", which triggers the Anthropic directory scanner; reword (for example \`call \`show_bill\` with\`)`,
+    );
+  }
+}
+
 // ── Dataset rules restated in every entry point ──────────────────────────────────────────────────
 
 // Every stated number must match the server's value, wherever it appears.
@@ -420,6 +434,13 @@ const REQUIRED = [
     rule: "both error shapes",
     when: () => true,
     needs: [/`Error:`/, /-32602/],
+  },
+  {
+    // Non-Claude Code hosts (claude.ai and Cowork) have no `/mcp` command; they connect via
+    // Connectors / Integrations instead.
+    rule: "cross-host disconnect guidance",
+    when: () => true,
+    needs: [/\/mcp/, /claude\.ai/i, /Cowork/i],
   },
 ];
 for (const file of entryPoints) {
