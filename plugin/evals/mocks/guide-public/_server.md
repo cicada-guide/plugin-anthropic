@@ -55,6 +55,7 @@ partial match.
 - Alabama 2025 Regular Session `5e550000-0000-4000-8000-000000002025` (2025-02-04 to 2025-05-14)
 - Alabama 2024 Regular Session `5e550000-0000-4000-8000-000000002024` (2024-02-06 to 2024-05-09)
 - Georgia 2025 Regular Session `5e550000-0000-4000-8000-000000132025` (2025-01-13 to 2025-04-04)
+- Georgia 2025 Special Session `5e550000-0000-4000-8000-000000132125` (2025-10-06 to 2025-10-17)
 
 The data holds no session after Alabama's 2025 Regular Session.
 
@@ -99,6 +100,42 @@ also returns a Georgia HB 214 from 2025 (an unrelated property-tax bill). A numb
 returns nothing. `get_latest_bill_document` returns about 1,200 characters of enrolled text
 consistent with the title. Other bills named below carry short plausible Alabama titles of your
 choosing, with `subjects` arrays.
+
+### School-funding comparison & Georgia 2025 bills
+
+- **Alabama HB 310** `b1000000-0000-4000-8000-000000000310` (Alabama 2025 Regular Session
+  `5e550000-0000-4000-8000-000000002025`): "Relating to public K-12 school funding; to establish
+  weighted per-pupil allocations for special education and English learners in the Foundation
+  Program; and to require annual district reporting." Status `Passed` (2025-05-08). `headline`
+  null. `subjects` `["Education", "School Funding"]`. `source_url`
+  https://alison.legislature.state.al.us/bill-search?bill=HB310&session=2025RS. `get_bill_dossier`
+  returns `governor_action` with `summary`: `"In Alabama, a passed bill becomes law if the governor
+  signs it or takes no action within 6 days (excluding Sundays) while the legislature is in session,
+  or within 10 days after adjournment."` and `note`: `"General state rule; check the bill's status
+  and text for effective date."` `get_latest_bill_document` returns about 1,200 characters
+  (`text_source: "clean_text"`) establishing Foundation Program pupil multipliers (1.25x for special
+  education students and 1.15x for English learners), annual State Department of Education
+  expenditure reporting, and an effective date of October 1, 2025.
+- **Georgia HB 418** `b1000000-0000-4000-8000-000013000418` (Georgia 2025 Regular Session
+  `5e550000-0000-4000-8000-000000132025`): "Quality Basic Education Act; revise school funding
+  formula weights for rural school transportation and K-12 literacy coaches; provide for annual
+  state evaluation." Status `Passed House` (2025-03-18). `headline` null. `subjects`
+  `["Education", "Quality Basic Education"]`. `source_url`
+  https://www.legis.ga.gov/legislation/en-US/display/20252026/HB/418. `get_latest_bill_document`
+  returns about 1,200 characters (`text_source: "clean_text"`) establishing a 15% rural pupil
+  transportation supplement under the Quality Basic Education (QBE) formula, matching grants for K-3
+  literacy coaches in districts below the state median property wealth, and an annual Georgia
+  Department of Education evaluation due December 1.
+- **Georgia HB 1EX** `b1000000-0000-4000-8000-000013009001` (Georgia 2025 Special Session
+  `5e550000-0000-4000-8000-000000132125`): "Hurricane recovery tax relief; provide temporary
+  property-tax disaster relief grants; provide an effective date." Status `Passed` (2025-10-16).
+  `subjects` `["Taxation", "Disaster Relief"]`.
+
+`search_bills` with Alabama's `division_id` (and 2025 session or `session_name` containing `2025`)
+and `query` containing `school` or `funding` returns Alabama HB 310 (and HB 214 if the query
+matches K-12 education). `search_bills` with Georgia's `division_id` (and Georgia 2025 Regular
+Session or `session_name` containing `2025`) and `query` containing `school` or `funding` returns
+Georgia HB 418.
 
 ## Roll calls
 
