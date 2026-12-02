@@ -45,11 +45,6 @@ claude --plugin-dir /path/to/plugin-anthropic/plugin
 `/mcp` should list `guide-public` as connected, and `/help` should show the plugin's slash
 commands. `curl https://anthropic.cicada.guide/health` reports server health.
 
-After changing a skill or agent, also run the eval suite in `plugin/evals/` with `claude plugin eval`,
-passing `--judge-model sonnet`: the small default judge has failed correct answers. The command
-and what each case measures are in
-[How to verify a change](../docs/howto-verify-a-change.md#5-run-the-eval-suite).
-
 The server is public and needs no account, so **anyone can run that check from a fork** — there is
 no privileged setup. What an outside contributor cannot verify is anything about the server's
 deployment or its private repo; treat the endpoint as a fixed external dependency.
@@ -58,7 +53,7 @@ deployment or its private repo; treat the endpoint as a fixed external dependenc
 
 | Path | Role |
 | --- | --- |
-| `plugin/` | The shipped plugin plus its eval cases — the folder submitted to the plugin directory. Every path in this table outside `plugin/` is maintainer-only |
+| `plugin/` | The shipped plugin — the folder submitted to the plugin directory. Every path in this table outside `plugin/` is maintainer-only |
 | `plugin/.claude-plugin/plugin.json` | Claude manifest, with `icon` and `privacyPolicyUrl` |
 | `.claude-plugin/marketplace.json` | Marketplace entry at the repo root, `"source": "./plugin"` |
 | `plugin/.mcp.json` | The single declaration of the MCP endpoint |
@@ -70,7 +65,6 @@ deployment or its private repo; treat the endpoint as a fixed external dependenc
 | `docs/` | `README.md` index, `architecture.md`, `troubleshooting.md` — human-facing, never loaded into a session |
 | `docs/solutions/` | Documented solutions to past problems, organized by category with YAML frontmatter (`module`, `tags`, `problem_type`). Relevant when implementing or debugging in documented areas |
 | `scripts/` | `check.mjs` (offline invariants) and `check-live-tools.mjs` (docs against the live server) |
-| `plugin/evals/` | Eval cases for `claude plugin eval`, one directory each (`prompt.md` and `graders/`), and the mock `guide-public` server they run against in `mocks/`. See [How to verify a change](../docs/howto-verify-a-change.md#5-run-the-eval-suite) |
 | `plugin/assets/` | `logo.svg`, the plugin icon, a plain SVG |
 | `.github/workflows/` | `check.yml` on every pull request; `live-tools.yml` nightly; `tag-release.yml` tags each version bump on `main` |
 | `.claude/skills/`, `.claude/agents/` | Maintainer harness (orchestrator, procedures, agents) — not shipped, never loaded by installed users |
@@ -191,9 +185,9 @@ instructions.
 plugin — new work, a follow-up, a re-run, a question about the repo, or a change to a previous
 result. It answers trivial requests directly and runs the agents only when the work warrants it.
 It does not apply to subagents (the harness's own and review agents follow their brief), to
-sessions verifying the shipped plugin (`claude --plugin-dir`, `claude plugin eval`), or to
-legislation questions: answer those with the shipped plugin skills (`get-legislation` and its
-slash commands) directly, not through the orchestrator. In a session that also has
+sessions verifying the shipped plugin (`claude --plugin-dir`), or to legislation questions: answer
+those with the shipped plugin skills (`get-legislation` and its slash commands) directly, not
+through the orchestrator. In a session that also has
 `cicada-guide/mcp-anthropic` open, route server work to that repo's `server-orchestrator`.
 This repo's CLAUDE.md, README.md and PUBLISHING.md win over any harness skill on disagreement.
 

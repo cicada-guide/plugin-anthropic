@@ -1,5 +1,5 @@
 # Keeps the repo to the plugin layout: plugin/ holds only what ships (.claude-plugin/, skills/,
-# agents/, .mcp.json, assets/, evals/), and the root holds maintainer files. Everything below is
+# agents/, .mcp.json, assets/), and the root holds maintainer files. Everything below is
 # local, generated or per-user, and never belongs in either.
 
 # Per-project, per-user settings. See "Project settings" in README.md.
@@ -9,9 +9,6 @@
 
 # Maintainer harness workspace (plugin-orchestrator hand-off files)
 .agents/
-
-# Plugin eval results, written by `claude plugin eval`
-**/evals/results/
 
 # Dependencies. The repo has no package.json and plugin/ may hold none; this keeps out any that a
 # local tool installs.

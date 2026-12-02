@@ -27,8 +27,6 @@ plugin's guidance, including updates made to match what the server returns.
   or district and look the seat up with `find_legislators`, where they used to ask for the
   legislator's name. The address never goes into the `context` string. The
   `legislator-disambiguator` agent, which cannot ask, tells the caller to do the same.
-- An eval case, `d-address-senator`, for an address lookup that ends with the senator's contact
-  card, and `find_legislators` in the eval mock.
 
 ### Changed
 
@@ -52,6 +50,13 @@ plugin's guidance, including updates made to match what the server returns.
   address goes to the U.S. Census Bureau geocoder; and that Cloudflare can keep that request in its
   sampled request traces for a limited time.
 - `scripts/check-live-tools.mjs` checks backticked `find_` names against the live server too.
+
+### Removed
+
+- **The eval suite.** `plugin/evals/`, its cases and the mock `guide-public` server they ran
+  against are gone, along with the eval step in
+  [How to verify a change](docs/howto-verify-a-change.md) and in the maintainer harness. `plugin/`
+  now holds only what ships. Check guidance changes by loading the checkout into a real session.
 
 ## [0.13.0] - 2026-12-01
 
