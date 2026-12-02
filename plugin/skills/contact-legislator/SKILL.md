@@ -44,9 +44,10 @@ before the first call; never guess its parameters.
 ## 1a. Find them by place
 
 When the user gives a street address, a ZIP code, or a state and district, call `find_legislators`
-with exactly one lookup mode: `address`; `zip`; or `state` and `district`, adding `chamber`
-(`upper` for the Senate, `lower` for the House or Assembly) when the request names one. Any other
-combination fails with `Error: Pass exactly one of: ...`.
+with exactly one lookup mode: `address`; `zip`; or `state` and `district`. Pass `chamber`
+(`upper` for the Senate, `lower` for the House or Assembly) only with `state` and `district`, when
+the request names one; an address or ZIP lookup returns both chambers, so filter its result by
+chamber afterward. Any other combination fails with `Error: Pass exactly one of: ...`.
 
 - **Confirm the match.** When the result has `matched_address`, name it in your message so the
   user can confirm it is the right place.
@@ -56,7 +57,8 @@ combination fails with `Error: Pass exactly one of: ...`.
 - **Several legislators.** An address falls in a Senate and a House district, and a district can
   have more than one member. When more than one legislator comes back and the request names no
   chamber, list them with their office title, district, and party, and ask which one. When the
-  request names a chamber ("my state senator"), take the legislator in that chamber.
+  request names a chamber ("my state senator"), keep only the legislators in that chamber; if more
+  than one is still left, list those and ask which one.
 - **No legislator recorded.** An empty `legislators` list means no legislator is recorded for that
   district. Say so and never guess one.
 - **A term that ended.** A legislator with `term_ended: true` is the last recorded holder, whose

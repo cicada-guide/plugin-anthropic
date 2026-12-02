@@ -319,7 +319,9 @@ state and district number, then pass exactly one lookup mode:
 - A ZIP code can span several districts. List each with its share (`zip_share`) and ask for the
   street address before naming anyone as the user's legislator.
 - An address lookup returns a Senate and a House district, and a district can have more than one
-  member. Unless the request names a chamber, list the legislators and ask which one.
+  member. Keep the legislators in the chamber the request names, if any (`chamber` goes only with
+  `state` and `district`; filter an address or ZIP result yourself). When more than one is still
+  left, list them and ask which one.
 - An empty `legislators` list means no legislator is recorded for that district: say so and never
   guess one. A holder with `term_ended: true` has a recorded term that ended and may no longer hold
   the seat: say so in the message before the card.

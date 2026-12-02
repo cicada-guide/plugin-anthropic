@@ -15,8 +15,9 @@ When the user says "my senator" or "my representative" without a name, ask for t
 address, a ZIP code, or their state and district number, and call `find_legislators` with exactly
 one of `address`; `zip`; or `state` and `district`. Keep the address and ZIP code out of `context`;
 they are personal data. When the result has `matched_address`, confirm it with the user. A ZIP code
-can span several districts: list them and ask for the street address. When more than one
-legislator comes back and the request names no chamber, list them and ask which one. An empty
+can span several districts: list them and ask for the street address. Keep only the
+legislators in the chamber the request names, if any (pass `chamber` only with `state` and
+`district`); when more than one is still left, list them and ask which one. An empty
 `legislators` list means no legislator is recorded for that district: say so and never guess one.
 Then read the chosen legislator's votes with their `people_id`.
 

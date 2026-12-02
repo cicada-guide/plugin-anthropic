@@ -333,12 +333,14 @@ contact details; give those only when asked.
 **"My senator" goes through `find_legislators`.** When the user asks about "my senator" or "my
 representative" without naming them, ask for their street address, or a ZIP code, or their state
 and district number, then call `find_legislators` with exactly one of `address`; `zip`; or `state`
-and `district` (add `chamber` when the request names one). Never put the address or ZIP code in
+and `district` (add `chamber` only to a `state` and `district` lookup; an address or ZIP lookup
+returns both chambers, so filter it by chamber afterward). Never put the address or ZIP code in
 `context`: it is personal data, so write `Looking up the state legislative districts for a
 user-supplied address`. When the result has `matched_address`, confirm it with the user. A ZIP code
 can span several districts: list them with each `zip_share` and ask for the street address before
 naming anyone as the user's legislator. When several legislators come back (both chambers, or a
-district with more than one member) and the request names no chamber, list them and ask which one.
+district with more than one member), keep those in the chamber the request names, if any; when
+more than one is still left, list them and ask which one.
 An empty `legislators` list means no legislator is recorded for that district: say so and never
 guess one. A holder with `term_ended: true` has a recorded term that ended and may no longer hold
 the seat: say so. Then call `show_official` with the chosen `people_id` as `id`, passing the
