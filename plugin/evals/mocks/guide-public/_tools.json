@@ -98,9 +98,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://cicada-guide/bill-results-v20.html"
+          "resourceUri": "ui://cicada-guide/bill-results-v21.html"
         },
-        "ui/resourceUri": "ui://cicada-guide/bill-results-v20.html"
+        "ui/resourceUri": "ui://cicada-guide/bill-results-v21.html"
       },
       "outputSchema": {
         "type": "object",
@@ -1862,9 +1862,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://cicada-guide/bill-workspace-v25.html"
+          "resourceUri": "ui://cicada-guide/bill-workspace-v26.html"
         },
-        "ui/resourceUri": "ui://cicada-guide/bill-workspace-v25.html"
+        "ui/resourceUri": "ui://cicada-guide/bill-workspace-v26.html"
       },
       "outputSchema": {
         "type": "object",
@@ -2364,9 +2364,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://cicada-guide/legislator-record-v24.html"
+          "resourceUri": "ui://cicada-guide/legislator-record-v25.html"
         },
-        "ui/resourceUri": "ui://cicada-guide/legislator-record-v24.html"
+        "ui/resourceUri": "ui://cicada-guide/legislator-record-v25.html"
       },
       "outputSchema": {
         "type": "object",
@@ -2912,9 +2912,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://cicada-guide/official-card-v16.html"
+          "resourceUri": "ui://cicada-guide/official-card-v17.html"
         },
-        "ui/resourceUri": "ui://cicada-guide/official-card-v16.html"
+        "ui/resourceUri": "ui://cicada-guide/official-card-v17.html"
       },
       "outputSchema": {
         "type": "object",

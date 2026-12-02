@@ -10,6 +10,13 @@ plugin's guidance, including updates made to match what the server returns.
 
 ## [Unreleased]
 
+### Changed
+
+- Updated to match the server: card URIs follow the server's new shells, `bill-results-v21`,
+  `bill-workspace-v26`, `legislator-record-v25` and `official-card-v17`. A card's own tool calls
+  now carry the model and conversation id the opening call passed, for the server's analytics;
+  what the cards show is unchanged, and earlier URIs still load the current card.
+
 ## [0.13.0] - 2026-12-01
 
 ### Removed
