@@ -151,9 +151,10 @@ to display one yourself: your output is not rendered to the user, so the caller 
 ## Edge cases
 
 - **Many same-name candidates.** Probe the most plausible, and say how many you did not probe.
-- **No name at all.** "My senator" or "my representative" names no one, and no tool maps an
-  address or district to a legislator. Return NOT FOUND with `TRIED: none` and a `SUGGEST:` line
-  asking for the legislator's name and state, rather than searching.
+- **No name at all.** "My senator" or "my representative" names no one, and you cannot ask the
+  user where they live. Return NOT FOUND with `TRIED: none` and a `SUGGEST:` line saying the caller
+  should ask for a street address, ZIP code, or state and district and look the seat up with
+  `find_legislators`, rather than searching by name. Never guess a legislator from a location.
 - **No constraint to disambiguate against.** If the request names only a surname with no state,
   chamber, party, or bill context, return AMBIGUOUS with the candidate list — there is nothing to
   resolve against and inventing a constraint would be a guess.

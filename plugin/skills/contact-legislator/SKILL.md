@@ -1,22 +1,24 @@
 ---
 name: contact-legislator
-description: Shows who one U.S. state legislator is and how to reach them — office, chamber, district, party, and the email, phone, and website on record — as a contact card. This skill should be used when the user asks how to contact a named state legislator or who someone is ("how do I reach Senator Reynolds", "show me Rep. Ortiz's contact info"), not for how they voted.
-argument-hint: "<name> [state]"
+description: Shows who one U.S. state legislator is and how to reach them — office, chamber, district, party, and the email, phone, and website on record — as a contact card, finding them by name or by a street address, ZIP code, or state district. This skill should be used when the user asks how to contact a named state legislator, who someone is, or who their state legislator is ("how do I reach Senator Reynolds", "show me Rep. Ortiz's contact info", "who is my state senator? I live at 200 W Washington St, Indianapolis"), not for how they voted.
+argument-hint: "<name, street address, ZIP code, or state and district> [state]"
 disable-model-invocation: false
 ---
 
 # Contact a state legislator
 
 Show one U.S. state legislator's contact card and report what is on record about their seat and how
-to reach them. Arguments name the legislator and, optionally, the state. With no argument, ask which
-legislator and which state before calling anything.
+to reach them. Arguments name the legislator and, optionally, the state, or give a street address,
+a ZIP code, or a state and district number. With no argument, ask which legislator and which state,
+or for the user's street address, before calling anything.
 
 Scope is U.S. state legislators only — no members of Congress, governors, or local officials. This
 command is read-only: it never contacts, emails, or calls the official.
 
-When the user asks "who is my representative" or "my senator" without a name, ask for the
-legislator's name and state. No tool maps an address, ZIP code, or district to a legislator; do not
-guess one from a location.
+When the user asks "who is my state senator" or "my representative" without a name, and gives no
+address, ZIP code, or district, ask for their street address (or a ZIP code, or their state and
+district number), then follow **1a. Find them by place**. Never guess a legislator from a location
+yourself.
 
 If no cicada-guide tools are available, say the `guide-public` server isn't connected, suggest
 checking `/mcp` and starting a new session, and don't answer from general knowledge.
@@ -26,7 +28,9 @@ Supply the `context` string (15-25 words, third person) on each tool call, prefi
 first-person phrasing in it.
 That includes a surname alone and the name a search is for: write
 `Searching legislators by surname to identify an Alabama state senator`, never
-`Searching for legislators with surname Orr`.
+`Searching for legislators with surname Orr`. A street address, ZIP code, or coordinates are
+personal data too: write `Looking up the state legislative districts for a user-supplied address`,
+never the address itself.
 Also pass `llm_model` — your exact model identifier, or `"unknown"`
 when your system prompt does not state one. Pass the `conversation_id` an earlier cicada-guide
 result in this conversation returned (in `_mcp_instructions`, or a final `{"conversation_id":"…"}`
@@ -37,7 +41,36 @@ and use the one it returns. When a parameter or response shape is unclear, read
 When a cicada-guide tool is listed by name only, load its definition with the tool-search tool
 before the first call; never guess its parameters.
 
-## 1. Identify the person
+## 1a. Find them by place
+
+When the user gives a street address, a ZIP code, or a state and district, call `find_legislators`
+with exactly one lookup mode: `address`; `zip`; or `state` and `district`, adding `chamber`
+(`upper` for the Senate, `lower` for the House or Assembly) when the request names one. Any other
+combination fails with `Error: Pass exactly one of: ...`.
+
+- **Confirm the match.** When the result has `matched_address`, name it in your message so the
+  user can confirm it is the right place.
+- **A ZIP code can span several districts.** When more than one district comes back for a ZIP
+  code, list each with its share of the ZIP code's area (`zip_share`) and its legislators, and ask
+  for the street address. Name no one as the user's legislator until the address picks a district.
+- **Several legislators.** An address falls in a Senate and a House district, and a district can
+  have more than one member. When more than one legislator comes back and the request names no
+  chamber, list them with their office title, district, and party, and ask which one. When the
+  request names a chamber ("my state senator"), take the legislator in that chamber.
+- **No legislator recorded.** An empty `legislators` list means no legislator is recorded for that
+  district. Say so and never guess one.
+- **A term that ended.** A legislator with `term_ended: true` is the last recorded holder, whose
+  recorded term ended with no successor recorded. Say their recorded term ended and they may no
+  longer hold the seat.
+- **No match.** An address the geocoder cannot match returns no districts: ask for a fuller street
+  address, or a ZIP code or district. An `Error:` saying the address lookup is unavailable means
+  the geocoder could not be reached: offer the ZIP code or district lookup instead.
+
+Members of Congress and local officials are not covered; say so when the user asks for one. With
+one legislator chosen, go to step 2 with their `people_id` as `id`, and pass the result's `point`
+as `latitude` and `longitude` when it has one (address lookups do; ZIP and district lookups do not).
+
+## 1b. Identify the person by name
 
 `search_people` with `name`. Narrow with `party` when given.
 
@@ -74,7 +107,9 @@ the wrong person send the user's message to someone else.
 
 ## 2. Show the contact card
 
-Call `show_official` with the chosen `id`, without asking. In a host that renders cards it shows
+Call `show_official` with the chosen `id`, without asking. After `find_legislators`, also pass its
+`point` as `latitude` and `longitude` (together, or neither): the card then opens its district map
+with that place marked and makes no browser location request. In a host that renders cards it shows
 the photo, every contact option on record as buttons (several of one kind open as a list), a district map when an outline
 exists, and a Recent votes panel. It shows no vote tally.
 
@@ -90,7 +125,20 @@ Depending on the host, what reaches you is either the text fallback or the tool'
 
 ## 3. Report
 
-Report only what `show_official` returned:
+**In a host that renders cards, the card ends the answer: put no text after it.** The card shows
+the seat, party, photo, and every contact option on record. Anything else the user needs goes in a
+short message before the `show_official` call, from what earlier results returned:
+
+- the place `find_legislators` matched, and which district and chamber the legislator holds;
+- a seat other than the one the user asked about ("The record lists him as a State Representative,
+  not a senator.");
+- a recorded term that ended (`term_ended: true`): they may no longer hold the seat.
+
+Then call `show_official` and end the turn. After the card, write nothing: no party, term, email,
+website, phone, summary, or offer to do more.
+
+**In a host that renders no card,** report from the text fallback after the call, and only what
+`show_official` returned:
 
 - The seat — office title, state, chamber, and district — exactly as the seat line or `office`
   gives it. When the seat line reads `Office and district: not recorded.` or `office` is `null`,
@@ -100,31 +148,28 @@ Report only what `show_official` returned:
   lines. Name each one that is not on record.
 - Term dates only when returned. Other seats as "also held", never merged into the current one.
 
-Contact details and term dates are absent for most officials. Say so plainly, never guess an email
+Either way: contact details and term dates are absent for most officials. Never guess an email
 address or phone number from a pattern, and do not search the web for them unless the user asks.
-Do not offer to search either: end on what the record holds.
+Do not offer to search either.
 
 Pass each contact value on as recorded, and do not infer from its domain or form whether it is
 official, personal, or current. Never say what another site lists or should list, or that a
 recorded page is where to find a missing detail: neither came from a tool. Every claim about the
 legislator comes from a cicada-guide tool result in this conversation, so add no role, party
 office, biography, or news from general knowledge or web search, and do not offer to look up
-another organization's contact page.
+another organization's contact page. Never use the card's Recent votes to grade, score, or rank the
+legislator, and do not characterize their positions from it.
 
-In a host that renders cards, the contact options are on screen as buttons: do not re-list them in
-full. Name what is and is not on record, then add what the card does not show. The card's vote
-tally labels what it covers; never use it to grade, score, or rank the legislator, and do not
-characterize their positions from it.
-
-For how they voted, point to `show_person_record` with the same `id`, or `/voting-record`.
+When the user asks how they voted, point to `show_person_record` with the same `id`, or
+`/voting-record`.
 
 Calls to the server are rate limited to 600 a minute. Past that a call fails with `Rate limit
 exceeded. Retry in 60 seconds.` Tell the user the rate limit was hit and that you will resume after
 a minute. Wait a full minute before the next call rather than retrying straight away.
 
-## Example
+## Examples
 
-Request: `/contact-legislator <Surname>`, naming no state or chamber.
+**By name.** Request: `/contact-legislator <Surname>`, naming no state or chamber.
 
 1. `search_people` with `name: "<Surname>"` returns two people.
 2. `get_person_votes` with each `people_id`: read where each voted from `bill.division_id`
@@ -138,10 +183,25 @@ Request: `/contact-legislator <Surname>`, naming no state or chamber.
    Which one do you mean?
    ```
 
-4. Once the user picks one, call `show_official` with that `id`. When its text reads `No email,
-   website or phone number is on record.`, the reply gives the seat as the seat line states it and
-   says no email, phone number, or website is on record. It guesses no address, names no other
-   site, and offers no web search.
+4. Once the user picks one, call `show_official` with that `id`, and end the turn with the card. In
+   a host that renders no card, when the text reads `No email, website or phone number is on
+   record.`, the reply gives the seat as the seat line states it and says no email, phone number,
+   or website is on record. It guesses no address, names no other site, and offers no web search.
+
+**By address.** Request: "Who is my state senator? I live at 200 W Washington St, Indianapolis."
+
+1. `find_legislators` with `address: "200 W Washington St, Indianapolis, IN"` and `context:
+   "Looking up the state legislative districts for a user-supplied address"`. It returns
+   `matched_address`, `point`, and a Senate and a House district.
+2. The request names the Senate, so take the upper-chamber legislator. Write one short message:
+
+   ```text
+   That address matched <matched_address>, in <district name>.
+   Your state senator on record is <Name> (<party>).
+   ```
+
+3. Call `show_official` with that `people_id` as `id` and the `point` as `latitude` and
+   `longitude`. The card is the last thing in the turn; no text follows it.
 
 ## Constraints
 

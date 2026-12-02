@@ -11,8 +11,14 @@ Three shapes of request land here: one legislator's votes over time (Path A), on
 breakdown across a chamber (Path B), and one legislator's vote on one bill (Path C). Identify which
 is being asked before calling anything. With no argument, ask which legislator and which state.
 
-When the user says "my senator" or "my representative" without a name, ask for the legislator's
-name and state. No tool maps an address or district to a legislator.
+When the user says "my senator" or "my representative" without a name, ask for their street
+address, a ZIP code, or their state and district number, and call `find_legislators` with exactly
+one of `address`; `zip`; or `state` and `district`. Keep the address and ZIP code out of `context`;
+they are personal data. When the result has `matched_address`, confirm it with the user. A ZIP code
+can span several districts: list them and ask for the street address. When more than one
+legislator comes back and the request names no chamber, list them and ask which one. An empty
+`legislators` list means no legislator is recorded for that district: say so and never guess one.
+Then read the chosen legislator's votes with their `people_id`.
 
 If no cicada-guide tools are available, say the `guide-public` server isn't connected, suggest
 checking `/mcp` and starting a new session, and don't answer from general knowledge.
@@ -117,11 +123,13 @@ above; UUID order is not chronology. If dates tie and no description establishes
 the tied records rather than claiming one occurred last. Call it the latest recorded vote in the
 available data, and state any session, date, or category filter that limits that claim.
 
-When the request also asks for contact details, call `show_official` with the `id` and report only
-what it returned — every value in `contact_options` when that came back, otherwise the email, phone,
-and website lines. Contact details are absent for most officials: say none are on record rather than
-guess, and do not search the web for them unless the user asks, or offer to. Pass each contact value on
-as recorded, and do not infer from its domain or form whether it is official, personal, or current.
+When the request also asks for contact details, call `show_official` with the `id`. In a host that
+renders cards, its card shows them: write the voting-record answer before the `show_official` call
+and put no text after its card. In a host that renders no card, report only what it returned —
+every value in `contact_options` when that came back, otherwise the email, phone, and website
+lines. Contact details are absent for most officials: say none are on record rather than guess, and
+do not search the web for them unless the user asks, or offer to. Pass each contact value on as
+recorded, and do not infer from its domain or form whether it is official, personal, or current.
 Never say what another site lists, and add no role, party office, or news about the person from
 outside the tools. `/contact-legislator` covers this on its own.
 

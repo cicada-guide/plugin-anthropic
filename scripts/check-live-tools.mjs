@@ -153,7 +153,7 @@ for (const file of TOOL_LISTS) {
 }
 
 // 2. No document names a tool the server does not have.
-const TOOL_SHAPE = /`((?:get|search|list|show|open|read)_[a-z_]+)`/g;
+const TOOL_SHAPE = /`((?:get|search|list|show|open|read|find)_[a-z_]+)`/g;
 for (const file of docFiles) {
   const text = read(file);
   for (const m of text.matchAll(TOOL_SHAPE)) {

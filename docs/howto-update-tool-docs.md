@@ -172,9 +172,9 @@ Add a line under `Unreleased` in `CHANGELOG.md`. Changes that follow the server 
 - **Keep the `guide-public` segment** in any fully qualified name:
   `mcp__plugin_cicada-guide_guide-public__<tool>`.
 - **A new name prefix needs the script too.** The "documented tool the server lacks" check only
-  recognizes backticked names starting `get_`, `search_`, `list_`, `show_`, `open_`, or `read_`. A
-  tool with another prefix needs `TOOL_SHAPE` in `scripts/check-live-tools.mjs` extended in the
-  same commit, or its removal later goes unnoticed.
+  recognizes backticked names starting `get_`, `search_`, `list_`, `show_`, `open_`, `read_`, or
+  `find_`. A tool with another prefix needs `TOOL_SHAPE` in `scripts/check-live-tools.mjs`
+  extended in the same commit, or its removal later goes unnoticed.
 
 ## Example: removing `open_research_desk` in 0.8.0
 

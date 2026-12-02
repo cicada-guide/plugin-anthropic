@@ -16,8 +16,8 @@ there rather than repeating them. Why the plugin ends answers with a card is in
 | --- | --- | --- | --- | --- |
 | `search_bills` | Bill results | `ui://cicada-guide/bill-results-v21.html` | More pages of the same search, once every loaded result is shown | The full result list, as text or JSON, as usual |
 | `show_bill` | Bill card | `ui://cicada-guide/bill-workspace-v26.html` | Sponsors, documents, and floor votes (`get_bill_dossier`); each vote's party split (`get_rollcall_breakdown`) | The bill row: no votes, no sponsors. The text fallback omits the `headline` and `summary`; `structuredContent` echoes them in `_display` |
-| `show_official` | Contact card | `ui://cicada-guide/official-card-v17.html` | Recent votes (`get_person_votes`) | Identity, seat, term, party, and the contact details on record |
-| `show_person_record` | Legislator record | `ui://cicada-guide/legislator-record-v25.html` | Vote history and sessions (`get_person_votes`), and sponsored bills (`search_bills`) | Identity and seat only, never the votes |
+| `show_official` | Contact card | `ui://cicada-guide/official-card-v18.html` | Recent votes (`get_person_votes`) | Identity, seat, term, party, and the contact details on record |
+| `show_person_record` | Legislator record | `ui://cicada-guide/legislator-record-v26.html` | Vote history and sessions (`get_person_votes`), and sponsored bills (`search_bills`) | Identity and seat only, never the votes |
 
 The URIs are the ones the live `tools/list` advertises in each tool's `_meta.ui.resourceUri`. The
 `-vN` suffix changes when the server changes a card's HTML shell, so a host that caches by URI
@@ -175,7 +175,9 @@ No full brief is needed for this turn.
 
 ## `show_official`: contact card
 
-Parameter: `id` (required), from `search_people` after identity is resolved —
+Parameters: `id` (required), from `search_people` after identity is resolved or a `people_id`
+from `find_legislators`; and optionally `latitude` and `longitude`, together, a place for the
+district map to mark, usually `find_legislators`' `point` —
 [tool reference](../plugin/skills/get-legislation/references/tool-reference.md#show_official).
 
 **The card shows:**
@@ -185,10 +187,13 @@ Parameter: `id` (required), from `search_people` after identity is resolved —
 - a contact button for every kind of option on record: **Email**, **Call**, **Website**, and
   addresses, each opened through the host; several options of one kind open as a list under the
   row, inside the card;
-- a district map when the seat has an outline. The card asks the host for geolocation, and offers no
-  location toggle on mobile, where hosts grant none; when the viewer turns location on, the map places them and, below the map, reads "You're in this
-  district." or "You're not in this district." until dismissed; from outside, a dashed line runs to
-  the nearest edge. The location stays in the card: it never reaches the server or the model;
+- a district map when the seat has an outline. When the call passed `latitude` and `longitude`, the
+  map opens on first render with that place marked, and the card makes no browser location
+  request. Otherwise a location toggle asks the browser for the viewer's location; it appears only
+  where the frame can use location, and when the host refuses, the toggle is removed with no
+  message. With a place on the map, below the map it reads "You're in this district." or "You're
+  not in this district." until dismissed; from outside, a dashed line runs to the nearest edge. A
+  browser location stays in the card: it never reaches the server or the model;
 - a Recent votes panel listing the last recorded votes, each with its date, the bill and the roll
   call's motion, so several votes on one bill read apart. The card shows no vote tally; how a
   legislator voted is the record's job.
@@ -208,11 +213,12 @@ It does not show the term or other seats held; the text and `structuredContent` 
   `other_offices`, `contact`, and `contact_options` (`emails`, `phones`, `websites`,
   `addresses`).
 
-**How the skills react.** `contact-legislator` reports the seat exactly as returned and every
-contact option on record, names what is not on record, and never guesses an address or number. In
-a card host it does not re-list the contact buttons. No skill uses the recent votes to grade,
-score, or rank a legislator. `legislator-disambiguator` calls
-`show_official` only to read a candidate's seat, never to display it.
+**How the skills react.** In a card host, `contact-legislator` writes anything the user needs to
+know in a short message before the `show_official` call and puts no text after the card. In a host
+without cards it reports the seat exactly as returned and every contact option on record, names what
+is not on record, and never guesses an address or number. No skill uses the recent votes to grade,
+score, or rank a legislator. `legislator-disambiguator` calls `show_official` only to read a
+candidate's seat, never to display it.
 
 ## `show_person_record`: legislator record
 
@@ -225,7 +231,8 @@ views:
 - **Voting history**, newest first, filterable by session, by how they voted (Yea, Nay, No vote,
   Absent), and by subject, with older votes loaded on request. The session picker lists only
   sessions the legislator has recorded votes in, newest first, from one `get_person_votes` call
-  with `include_sessions` ("Loading sessions…" until it answers). The Yea / Nay /
+  with `include_sessions` ("Loading sessions…" until it answers). The list stops at about five rows
+  and scrolls, and takes arrow keys, Home, End, and Escape. The Yea / Nay /
   No vote / Absent counts are the legislator's whole recorded record when the card could fetch it
   (`get_person_votes` with `include_totals`), and a caption under them says so. With a vote filter
   or session chosen, or when the totals are unavailable, they cover the votes loaded so far, and

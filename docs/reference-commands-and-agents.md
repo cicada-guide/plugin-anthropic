@@ -101,8 +101,9 @@ regulations, and non-U.S. legislatures.
 this" or contact answer, `show_person_record` for a resolved legislator's record — called after the
 written answer is ready.
 
-**Notable rules.** "My senator" needs a name and state before any call, since no tool maps an
-address or district to a legislator. Chamber and district are stated only as `show_official` or
+**Notable rules.** "My senator" without a name gets a question asking for a street address, ZIP
+code, or district, which `find_legislators` looks up; a district with no legislator recorded is
+never guessed. Chamber and district are stated only as `show_official` or
 `show_person_record` returns them. `search_people` and `get_person` return name and party only, so
 jurisdiction comes from vote history, and two plausible candidates mean asking rather than picking.
 
@@ -211,24 +212,34 @@ grading, ideological comparison, or inference of motive or future behavior.
 
 File: [`plugin/skills/contact-legislator/SKILL.md`](../plugin/skills/contact-legislator/SKILL.md).
 
-**Invocation.** `/cicada-guide:contact-legislator <name> [state]`, or chosen by Claude
-(`disable-model-invocation: false`) when the user asks how to reach a named state legislator or
-who someone is. Not for how they voted. With no argument, or "who is my representative" without a
-name, it asks for the legislator's name and state.
+**Invocation.** `/cicada-guide:contact-legislator <name, address, ZIP, or district> [state]`, or
+chosen by Claude (`disable-model-invocation: false`) when the user asks how to reach a named state
+legislator, who someone is, or who their state legislator is. Not for how they voted. With no
+argument it asks which legislator and which state, or for the user's street address; "who is my
+representative" with no place gets a question asking for a street address, ZIP code, or district.
 
-**Frontmatter.** `name`, `description`, `argument-hint: "<name> [state]"`,
+**Frontmatter.** `name`, `description`,
+`argument-hint: "<name, street address, ZIP code, or state and district> [state]"`,
 `disable-model-invocation: false`.
 
 **Steps.**
 
-1. **Identify the person** with `search_people`, narrowing by `party` when given and by vote
-   history (`get_person_votes`, `bill.division_id`) when the name matches several people. It never
-   calls `show_official` on each candidate to tell them apart, because every call puts a card on
-   screen.
-2. **Show the contact card** with `show_official`, without asking.
-3. **Report** only what `show_official` returned.
+1. **Find them by place** with `find_legislators`, given a street address, ZIP code, or state and
+   district. It confirms the matched address, asks for a street address when a ZIP code spans
+   several districts, and asks which legislator when several come back and the request names no
+   chamber. A district with no legislator recorded is reported as such, never guessed.
+2. **Or identify the person by name** with `search_people`, narrowing by `party` when given and by
+   vote history (`get_person_votes`, `bill.division_id`) when the name matches several people. It
+   never calls `show_official` on each candidate to tell them apart, because every call puts a card
+   on screen.
+3. **Show the contact card** with `show_official`, without asking, passing `find_legislators`'
+   `point` as `latitude` and `longitude` when there is one, so the district map marks that place.
+4. **Report.** In a host that renders cards, anything to say goes in a short message before the
+   card, and nothing follows the card. In a host without cards, it reports only what
+   `show_official` returned.
 
-**Tools.** `search_people`, `get_person_votes`, `list_states`, `show_official`.
+**Tools.** `find_legislators`, `search_people`, `get_person_votes`, `list_states`,
+`show_official`.
 
 **The answer.** The seat — office title, state, chamber, and district — exactly as the seat line
 or `office` gives it, or "not on record". Every value in `contact_options` when that came back,

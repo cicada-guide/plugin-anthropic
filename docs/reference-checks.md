@@ -322,8 +322,8 @@ Each must contain every live tool's name in backticks, somewhere in the file.
   section in the tool reference. See [How to update the tool docs](howto-update-tool-docs.md).
 
 **2. No document names a tool the server lacks.** Files: every `.md` under `plugin/skills/` and `plugin/agents/`,
-and `README.md`. Any backticked name that starts `get_`, `search_`, `list_`, `show_`, `open_`, or
-`read_` and continues with lowercase letters and underscores must be a live tool.
+and `README.md`. Any backticked name that starts `get_`, `search_`, `list_`, `show_`, `open_`,
+`read_`, or `find_` and continues with lowercase letters and underscores must be a live tool.
 - Message: ``<file>:<line>: `<name>` is not a tool on the live server``
 - Fix: remove or rename the mention. Something that is not a tool but has that shape, such as a
   field name, needs rewording or no backticks. `docs/` and `CHANGELOG.md` are not checked, so a

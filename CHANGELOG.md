@@ -10,12 +10,48 @@ plugin's guidance, including updates made to match what the server returns.
 
 ## [Unreleased]
 
+### Added
+
+- Updated to match the server: **`find_legislators` finds your state legislators by place.** Give
+  a street address, a ZIP code, a map point, or a state and district number, and it returns each
+  matching state legislative district with the legislators recorded in its seat. An address is
+  matched by the U.S. Census Bureau geocoder, and Claude names the address it matched for you to
+  confirm. A ZIP code can span several districts; Claude lists them with the share of the ZIP code
+  each covers and asks for your street address. When several legislators come back and you named no
+  chamber, Claude asks which one. A district with no legislator recorded is reported as such, never
+  guessed, and a last recorded holder whose term ended is reported as possibly no longer holding the
+  seat. Documented in the README, the `get-legislation` skill, the tool reference, and a new
+  "Find a legislator by address, ZIP or district" workflow.
+- **"Who is my state senator?" gets an answer.** `/cicada-guide:contact-legislator`,
+  `/cicada-guide:voting-record` and the `get-legislation` skill ask for a street address, ZIP code,
+  or district and look the seat up with `find_legislators`, where they used to ask for the
+  legislator's name. The address never goes into the `context` string. The
+  `legislator-disambiguator` agent, which cannot ask, tells the caller to do the same.
+- An eval case, `d-address-senator`, for an address lookup that ends with the senator's contact
+  card, and `find_legislators` in the eval mock.
+
 ### Changed
 
 - Updated to match the server: card URIs follow the server's new shells, `bill-results-v21`,
   `bill-workspace-v26`, `legislator-record-v25` and `official-card-v17`. A card's own tool calls
   now carry the model and conversation id the opening call passed, for the server's analytics;
   what the cards show is unchanged, and earlier URIs still load the current card.
+- Updated to match the server: `show_official` takes optional `latitude` and `longitude`, passed
+  together, such as `find_legislators`' `point`. With them the contact card opens its district map
+  with that place marked and makes no browser location request. The card no longer says "Location
+  blocked": where the host refuses location, its location toggle is hidden. Card URI
+  `official-card-v18`; earlier URIs still load the current card.
+- Updated to match the server: the legislator record's session list stops at about five rows and
+  scrolls. Card URI `legislator-record-v26`; earlier URIs still load the current card.
+- **No text after the contact card.** In a host that renders cards, anything Claude needs to say
+  about a legislator (the address it matched, a seat other than the one you asked about, a recorded
+  term that ended) comes in a short message before the `show_official` card, and the answer ends
+  with the card. Hosts without cards still get the written answer from the text version.
+- Privacy: the README says the address, ZIP code and coordinates passed to `find_legislators`, and
+  a place passed to `show_official`, are kept out of the server's analytics and logs; that a street
+  address goes to the U.S. Census Bureau geocoder; and that Cloudflare can keep that request in its
+  sampled request traces for a limited time.
+- `scripts/check-live-tools.mjs` checks backticked `find_` names against the live server too.
 
 ## [0.13.0] - 2026-12-01
 

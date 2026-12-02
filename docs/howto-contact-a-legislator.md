@@ -1,8 +1,8 @@
 # How to contact a legislator
 
 For anyone who wants to know who a U.S. state legislator is and how to reach them. It covers the
-contact-legislator command, why it needs a name, what the contact card shows, and what to do when
-contact details are not on record.
+contact-legislator command, finding your legislator by address, ZIP code, or district, what the
+contact card shows, and what to do when contact details are not on record.
 
 The plugin is read-only. It shows you the contact details on record; it never emails, calls, or
 messages anyone on your behalf.
@@ -15,8 +15,10 @@ Use the command with the legislator's name and, ideally, the state:
 /cicada-guide:contact-legislator Rex Reynolds Alabama
 ```
 
-The argument is `<name> [state]`. With no argument, the command asks which legislator and which
-state. You can also just ask:
+The argument is a name and, optionally, the state, or a street address, ZIP code, or state and
+district (see [Find yours by address](#find-yours-by-address-zip-code-or-district)). With no
+argument, the command asks which legislator and which state, or for your street address. You can
+also just ask:
 
 ```text
 How do I contact Alabama Representative Rex Reynolds?
@@ -26,14 +28,33 @@ Claude reaches for the same workflow when a request asks how to reach a legislat
 
 Scope is U.S. state legislators only: not members of Congress, governors, or local officials.
 
-## Why it needs a name
+## Find yours by address, ZIP code, or district
 
-No tool maps an address, ZIP code, or district to a legislator. So "who is my representative" or
-"how do I reach my senator" gets a question back asking for the legislator's name and state.
-Claude does not guess one from where you live.
+If you don't know the name, give a place instead:
 
-If you don't know the name, find it first (your state legislature's website is one place to look),
-then come back with it.
+```text
+Who is my state senator? I live at 200 W Washington St, Indianapolis, IN.
+```
+
+"Who is my representative" with no place gets a question back asking for your street address, ZIP
+code, or state and district number. Claude then looks up the state legislative districts for that
+place:
+
+- **A street address** is matched by the U.S. Census Bureau geocoder. Claude names the address it
+  matched so you can confirm it is the right place. When the address is not matched, give a fuller
+  one: house number, street, city, and state.
+- **A ZIP code** can span several districts. Claude lists each with the share of the ZIP code's
+  area it covers and asks for your street address, which picks one.
+- **A state and district number** ("Texas House District 106") looks up that seat directly.
+
+An address falls in both a Senate and a House district, and some districts have more than one
+member. When several legislators come back and you named no chamber, Claude lists them and asks
+which one. When no legislator is recorded for a district, it says so rather than guessing one, and
+when the last recorded holder's term ended, it says they may no longer hold the seat.
+
+Members of Congress and local officials are not covered. What happens to the address you give is in
+the README's [Privacy](../README.md#privacy) section: the server keeps it out of its analytics and
+logs, and sends it only to the Census geocoder.
 
 ## Confirm it's the right person
 
@@ -59,11 +80,13 @@ renders MCP Apps, the card shows:
 - party;
 - every contact option on record, as buttons (emails, phone numbers, websites, and addresses);
   several of one kind open as a list under the row;
-- a district map, when an outline of the district is on record;
+- a district map, when an outline of the district is on record. After an address lookup, the map
+  opens with that address marked and says whether it is in the district; otherwise you can turn on
+  your browser's location, where the host allows it;
 - a Recent votes panel listing their most recent recorded votes, with no tally.
 
-The card does not show the term or any other seats held, but the written answer does when they are
-recorded.
+The card does not show the term or any other seats held; the text version below does when they
+are recorded.
 
 Hosts that cannot render cards get a text version: the seat line, the term and the election that
 filled the seat when recorded, party, and one email, phone, and website each, plus any other seats
@@ -71,24 +94,27 @@ under "Also held".
 
 ## What the answer says
 
-The written answer reports only what the contact lookup returned:
+In a host that renders cards, the card is the end of the answer, with no text below it. Anything
+Claude needs to tell you comes in a short message before the card: the address it matched, a seat
+other than the one you asked about ("the record lists him as a State Representative, not a
+senator"), or a recorded term that ended.
+
+In a host without cards, the written answer reports only what the contact lookup returned:
 
 - **The seat,** exactly as recorded: office title, state, chamber, and district. When no seat is on
   record, it says the chamber and district are not recorded. It never infers them from the
   legislator's name search or from the bills they voted on.
 - **The contact details on record,** naming each kind (email, phone, website) that is not on
-  record. In a card host, the contact options are already on screen as buttons, so Claude names
-  what is and isn't on record rather than listing every one again.
+  record.
 - **Term dates** only when recorded, and other seats as "also held", never merged into the current
   one.
 
-The card's vote tally labels what it covers. It is never used to grade, score, rank, or
-characterize the legislator.
+The card's Recent votes are never used to grade, score, rank, or characterize the legislator.
 
 ## When contact details are not on record
 
-Contact details and term dates are absent for most officials. When none are on record, the text
-reads:
+Contact details and term dates are absent for most officials. In a card host, the card shows no
+contact buttons. In a host without cards, the text reads:
 
 ```text
 No email, website or phone number is on record.
@@ -96,7 +122,8 @@ No email, website or phone number is on record.
 
 What happens then:
 
-- **Claude says so plainly.** It does not guess an email address or phone number from a pattern.
+- **Claude does not guess.** It never makes up an email address or phone number from a pattern,
+  and in a host without cards it says plainly that none is on record.
 - **Claude does not search the web on its own.** If your host has web search and you want Claude
   to look, ask it to. Anything it finds that way comes from that source, not from this dataset.
 - **Use what is on record.** When a website is on record but no email or phone, start there.

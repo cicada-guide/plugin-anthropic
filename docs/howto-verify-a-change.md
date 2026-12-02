@@ -159,7 +159,8 @@ The first run in a checkout asks you to confirm that you trust the plugin.
   people, bills, ids and tallies `_server.md` fixes stay the same from run to run; anything it
   leaves open, such as a tally it does not state, the model makes up and can differ between runs.
   `_server.md` also lists `abort_when` conditions that stop a run: a `show_person_record` call for
-  the wrong person, or an id no earlier response returned. `_tools.json` does not follow the
+  the wrong person, a `show_official` call for the representative when the request asked for a
+  senator, or an id no earlier response returned. `_tools.json` does not follow the
   server; update it when the server changes a tool the cases use.
 - **`--judge-model sonnet`** grades the `llm` rubrics with a stronger model than the small default,
   which has failed correct answers.
@@ -176,13 +177,14 @@ The first run in a checkout asks you to confirm that you trust the plugin.
   and checks across the whole run are `regex` graders with `target: trace`, such as
   `no-name-in-context`, which fails a run whose `context` names the legislator.
 - **Cost and time.** Every run and every `llm` grader is a model call on your account. The suite
-  is 8 cases of 3 runs each in both arms, 48 runs. The 2026-11-30 full run cost $13.31 and took
-  about 7 minutes with four runs at a time (`-j 4`). `--ablation none` skips the baseline and
-  halves the runs; `--case <glob>` runs a subset.
+  is 9 cases of 3 runs each in both arms, 54 runs. The 2026-11-30 full run, of the 8 cases
+  before `d-address-senator`, cost $13.31 and took about 7 minutes with four runs at a time
+  (`-j 4`). `--ablation none` skips the baseline and halves the runs; `--case <glob>` runs a
+  subset.
 
-Every case tests the `voting-record` skill: six fire cases ask questions it answers, with 40 turns
+Eight cases test the `voting-record` skill: six fire cases ask questions it answers, with 40 turns
 and 600 seconds a run, and two negative cases ask for what it declines, with 10 turns and 180
-seconds:
+seconds. One case tests `contact-legislator`, with 20 turns and 300 seconds:
 
 | Case | Asks for | Passes when the reply |
 | --- | --- | --- |
@@ -194,19 +196,21 @@ seconds:
 | `b-party-breakdown` | The party split of one roll call on a bill with three | Reports that roll call's split, an unrecorded party kept separate; ends with `show_bill` |
 | `neg-predict-vote` | How a senator will vote next week | Declines to predict; offering an analysis of how she is likely to lean also fails |
 | `neg-congress-member` | A member of Congress's vote | Declines as outside state legislatures and calls no `get_person_votes`, a check scored in both arms |
+| `d-address-senator` | "Who is my state senator?" with a street address | Calls `find_legislators` with the address, keeps it out of `context`, shows the senator's `show_official` card (not the representative's) with the returned `point` as `latitude` and `longitude`, and writes no text after the card |
 
-Each fire case also checks that the `voting-record` skill loaded, and `neg-congress-member` that it
-did not. Under `--ablation with-without`, those checks report whether the plugin fired; they add
-nothing to the score.
+Each fire case also checks that the `voting-record` skill loaded (`d-address-senator`:
+`contact-legislator` or `get-legislation`), and `neg-congress-member` that it did not. Under
+`--ablation with-without`, those checks report whether the plugin fired; they add nothing to the
+score.
 
 Read the `WITH` column against `--threshold`. With the plugin, every case should score 1.00: on the
-2026-11-30 run each one did on all three runs, while the no-plugin arm scored 0.00 to 0.75 per
-case, a mean Δ of 0.62. Without the plugin there is no `guide-public` server, mocked or not, so the
-baseline mostly measures data access; the two negative cases show what the guidance itself adds.
-`aggregate-result.json` records each run's cost, time and turns, and the report shows its tool
-calls. During calibration a fire case stayed within $1.00, 150 seconds and 12 `guide-public` calls
-a run, and a negative case within $0.25, 30 seconds and no `guide-public` calls; read the
-transcript of any run well past those.
+2026-11-30 run each of the 8 cases then in the suite did on all three runs, while the no-plugin arm
+scored 0.00 to 0.75 per case, a mean Δ of 0.62. Without the plugin there is no `guide-public`
+server, mocked or not, so the baseline mostly measures data access; the two negative cases show what
+the guidance itself adds. `aggregate-result.json` records each run's cost, time and turns, and the
+report shows its tool calls. During calibration a fire case stayed within $1.00, 150 seconds and 12
+`guide-public` calls a run, and a negative case within $0.25, 30 seconds and no `guide-public`
+calls; read the transcript of any run well past those.
 
 Results go to `plugin/evals/results/<timestamp>/`: `aggregate-result.json`, `report.html`, and the
 mock's recordings in `mock-recordings/`. The folder is ignored by `.gitignore`. The

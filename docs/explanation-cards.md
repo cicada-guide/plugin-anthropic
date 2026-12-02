@@ -44,6 +44,13 @@ contact buttons the card already shows. It gives what the card doesn't: the answ
 question, the context, and the caveats. It still stands on its own, because the guidance can't
 know whether the host rendered anything.
 
+The contact card goes one step further: nothing is written after it. Text below the card pushes
+it up the screen and repeats what its seat line and buttons already show. So in a host that renders
+cards, anything the user needs to know (the address a lookup matched, a seat other than the one
+asked about, a recorded term that ended) goes in a short message before the `show_official` call,
+and the turn ends with the card. In a host that renders no card, the answer is written from the
+text fallback as before.
+
 ## What reaches the model
 
 A card tool returns two things, and the host decides which one the model receives:

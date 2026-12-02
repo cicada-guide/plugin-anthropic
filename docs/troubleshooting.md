@@ -181,12 +181,17 @@ and some have no recorded seat. In both cases Claude says so rather than guessin
 
 The state legislature's own website is another place to look.
 
-## `/contact-legislator` asks for a name
+## `/contact-legislator` asks for a name or an address
 
-`/cicada-guide:contact-legislator <name> [state]` looks a legislator up by name. With no argument,
-it asks which legislator and which state. Asking for "my representative" or "my senator" also gets
-a question back, because no tool maps an address, ZIP code or district to a legislator. Give the
-legislator's name and state.
+`/cicada-guide:contact-legislator` looks a legislator up by name, or by a street address, ZIP code,
+or state and district. With no argument, it asks which legislator and which state, or for your
+street address. Asking for "my representative" or "my senator" with no place also gets a question
+back: give your street address, a ZIP code, or your state and district number.
+
+A ZIP code can span several districts. Claude then lists each with the share of the ZIP code it
+covers and asks for your street address, which picks one. When an address is not matched, give a
+fuller one (house number, street, city and state), or a ZIP code or district. When the address
+lookup is unavailable, a ZIP code or district still works.
 
 When several legislators share the name, Claude lists them with party, state and the dates of their
 recorded votes, and asks which one you mean. Naming the state or party up front usually settles
@@ -200,8 +205,8 @@ checked against the seat the legislator's contact card returns; when no seat is 
 reported as unverified. When the records can't settle it, the plugin lists the candidates rather
 than guessing.
 
-No tool maps an address or district to a legislator. Asking about "my senator" or "my
-representative" without a name gets a question back: give the legislator's name and state.
+Asking about "my senator" or "my representative" without a name gets a question back: give your
+street address, ZIP code, or state and district number, and Claude looks the seat up from that.
 
 ## Claude says the server isn't connected
 

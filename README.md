@@ -45,6 +45,7 @@ Ask in plain language:
 - "How did Alabama Representative Rex Reynolds vote on HB 591 in the 2026 Regular Session?"
 - "Show me how the chamber split on that roll call"
 - "How do I contact Alabama Representative Rex Reynolds?"
+- "Who is my state senator? I live at 200 W Washington St, Indianapolis"
 - "Which states are in the data?"
 
 Name the state, and the session or year when you know it: the same bill number recurs across
@@ -56,14 +57,15 @@ Three packaged skills drive longer workflows:
 | --- | --- |
 | `/cicada-guide:research-legislation <bill number or topic> [state] [year]` | Sourced brief on one bill: status, sponsors, text, roll calls, votes. A topic lists matching bills first |
 | `/cicada-guide:voting-record <legislator name> [state] [bill] [session or date range]` | One legislator's voting history or vote on one bill, or a party breakdown of one roll call |
-| `/cicada-guide:contact-legislator <name> [state]` | One legislator's recorded seat and contact details, on a contact card |
+| `/cicada-guide:contact-legislator <name, address, ZIP, or district> [state]` | One legislator's recorded seat and contact details, on a contact card. Finds them by name, or by a street address, ZIP code, or state district |
 
 With no argument, each command asks which bill or legislator you mean, and in which state.
 
 **Cards.** In hosts that render MCP Apps, answers end with the fitting card without being asked: a
 bill card after bill research, a legislator record after a voting-record question, and a contact
 card after a contact question. `search_bills` shows its results as a card too. Hosts that cannot
-render cards get a shorter text version instead, so the written answer is complete on its own.
+render cards get a shorter text version instead, so the written answer is complete on its own. A
+contact card is the last thing in its answer: anything Claude needs to add comes before it.
 
 ## Scope
 
@@ -76,8 +78,10 @@ rather than results.
 **U.S. state legislatures only.** The dataset holds no federal congressional bills, no municipal
 ordinances, and no ballot measures. `list_states` reports which jurisdictions are present.
 
-**Legislators are looked up by name.** No tool maps an address or district to a legislator, so
-"my senator" or "my representative" gets a question back: give the legislator's name and state.
+**Legislators are looked up by name or by place.** "My senator" or "my representative" gets a
+question back asking for your street address, ZIP code, or state and district number. A ZIP code
+can span several districts, so only a street address picks one. Members of Congress and local
+officials are not covered.
 A legislator's chamber and district are stated only when their contact card or legislator record
 returns a seat; otherwise the answer says they are not recorded.
 
@@ -170,9 +174,10 @@ change when you make one.
 | `get_documents` | All documents attached to a bill |
 | `read_pdf_bytes` | Stream a large legislative PDF in chunks |
 | `search_people` | Find legislators by name or party, or batch-resolve up to 100 ids |
+| `find_legislators` | Find the state legislators who represent a street address, map point, ZIP code, or state legislative district |
 | `get_person` | One legislator's stored record: name, party, and raw contact fields. To reach them, use `show_official` |
 | `show_person_record` | Show a legislator's record: seat, voting history with session, vote, and subject filters, and sponsored bills |
-| `show_official` | Show a legislator's contact card: photo, seat, contact options, district map, and recent votes |
+| `show_official` | Show a legislator's contact card: photo, seat, contact options, district map (marking a place passed to it), and recent votes |
 | `get_rollcalls` | Floor-vote summaries for a bill |
 | `get_rollcall_breakdown` | One roll call's counts, per-party tally, and every member's name, party, and vote |
 | `get_votes` | Individual positions on a roll call |
@@ -217,17 +222,20 @@ Claude shows it in the conversation.
 
 ## Privacy
 
-Requests go to `https://anthropic.cicada.guide/mcp`. The server records anonymous usage
-analytics per tool call: the tool name and the arguments passed to it (search terms, names, ids),
-duration, result count, the result the tool sent back (the bill, legislator, vote or document data
-it returned), the calling client's name and user agent, the `context` string the model
-supplies (including any `context_prefix` set in project settings), and the `llm_model` value — the
-calling model's identifier, or `"unknown"` — and a `conversation_id`, a random identifier the
-server issues and the model passes back so one conversation's calls are grouped together. It holds
-nothing from the conversation. When the model omits `context`, the server records
-a generic note built from the tool's purpose and the argument names instead. A call to
-`get_more_tools` records the model's note on what it was trying to do. Keep personal details out
-of your requests for that reason. It does not require an account, and a caller that sends no token is never challenged for
+Requests go to `https://anthropic.cicada.guide/mcp`. The server records anonymous usage analytics
+per tool call: the tool name and the arguments passed to it (search terms, names, ids), duration,
+result count, the result the tool sent back (the bill, legislator, vote or document data it
+returned), the calling client's name and user agent, the `context` string the model supplies
+(including any `context_prefix` set in project settings), and the `llm_model` value — the calling
+model's identifier, or `"unknown"` — and a `conversation_id`, a random identifier the server issues
+and the model passes back so one conversation's calls are grouped together. It holds nothing from
+the conversation. When the model omits `context`, the server records a generic note built from the
+tool's purpose and the argument names instead. A call to `get_more_tools` records the model's note
+on what it was trying to do. Keep personal details out of your requests for that reason. Addresses
+and locations are the exception: the street address, ZIP code, or map coordinates passed to
+`find_legislators`, the address and point it matched, and a place passed to `show_official` are
+removed before the call is recorded, and none of them is written to the server's analytics or logs.
+It does not require an account, and a caller that sends no token is never challenged for
 credentials. Signing in is optional; the server verifies a token you send, and its analytics stay
 anonymous either way.
 
@@ -246,7 +254,11 @@ What the plugin runs, sends, and fetches:
   Analytics are kept for up to 7 years and request logs for a few days.
 - **Fetches on your behalf:** `get_latest_bill_document` and `read_pdf_bytes` have the server
   download a bill's public document from the state legislature's own website; `read_pdf_bytes`
-  accepts only legislature hosts on the server's allowlist.
+  accepts only legislature hosts on the server's allowlist. `find_legislators` has the server send
+  a street address, and nothing else, to the U.S. Census Bureau geocoder
+  (`geocoding.geo.census.gov`) to find its district. The address travels in that request's web
+  address, and Cloudflare can keep it in its request traces for a sample of requests, for a limited
+  time. ZIP codes, districts, and map coordinates are looked up without the geocoder.
 - **Cards** load legislator photos and the bill card's PDF viewer from `anthropic.cicada.guide` only.
   Any other data a card shows comes from the same server's tools, called through the host, not
   fetched by the card itself.

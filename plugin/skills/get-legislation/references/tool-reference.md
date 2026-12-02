@@ -1,7 +1,7 @@
 # cicada-guide tool reference
 
 Verified against the live endpoint's `tools/list`, MCP protocol revision `2025-06-18`, on
-2026-12-01. The endpoint is unversioned, so re-check this document against a live `tools/list` if
+2026-12-02. The endpoint is unversioned, so re-check this document against a live `tools/list` if
 tool behavior appears to disagree with it. Older behavioral observations below retain their dates.
 
 The tools below match the live `tools/list` as of that date. Check the live list before concluding
@@ -21,20 +21,22 @@ tallies now arrive as a top-level `counts` object computed from recorded individ
 returns a legislator's role, or an external source id for a person or roll call. Do not ask for
 `legiscan` fields or build logic on them.
 
-**Chamber and district come only from `show_official` and `show_person_record`.** State them only
-as one of those returns them: the seat line in the text, or `office.chamber` and `office.district`
-in `structuredContent`. When `office` is `null`, or the seat line is absent or reads
-`Office and district: not recorded.`, they are not recorded. Never infer them from `search_people`,
-`get_person`, a bill's `division_id`, or a roll-call description. The links, email addresses, and
-web pages in any tool's `contact_details`, `show_official`'s and `show_person_record`'s included,
-are not a source for a legislator's state, chamber, or district either, nor for an earlier or other
-seat: one record can hold both an `ALRepresentative.aspx` and an `ALSenator.aspx` page.
+**Chamber and district come only from `show_official` and `show_person_record`, and from the
+district `find_legislators` lists a legislator under.** State them only as one of those returns
+them: the seat line in the text, or `office.chamber` and `office.district` in `structuredContent`.
+When `office` is `null`, or the seat line is absent or reads `Office and district: not recorded.`,
+they are not recorded. Never infer them from `search_people`, `get_person`, a bill's `division_id`,
+or a roll-call description. The links, email addresses, and web pages in any tool's
+`contact_details`, `show_official`'s and `show_person_record`'s included, are not a source for a
+legislator's state, chamber, or district either, nor for an earlier or other seat: one record can
+hold both an `ALRepresentative.aspx` and an `ALSenator.aspx` page.
 
 Served over MCP Streamable HTTP. All read-only: they retrieve legislative data and never modify
 it, and the descriptors carry `readOnlyHint: true` alongside `destructiveHint: false` and
 `idempotentHint: true`.
 `openWorldHint` is `true` on `get_latest_bill_document` and `read_pdf_bytes`, which fetch documents
-from legislative hosts outside the server, and `false` on every other tool.
+from legislative hosts outside the server, and on `find_legislators`, which sends a street address
+to the U.S. Census Bureau geocoder; it is `false` on every other tool.
 
 Every tool but `get_more_tools` declares `additionalProperties: false` in its input schema, so an
 unknown parameter to any of them is rejected before the handler runs.
@@ -173,6 +175,12 @@ claim on them.
 **Don't re-list the card.** In a host that renders cards, its rows, tallies, and contact buttons
 are already on screen. Write what the card does not show: the answer to the question, context, and
 caveats. The host may not render cards at all, so the written answer must still stand on its own.
+
+**Put no text after `show_official`'s card.** In a host that renders cards, write anything the user
+needs to know (a seat other than the one asked about, a recorded term that ended, which contact
+details are not on record) in a short message before the `show_official` call, and end the turn
+with the card. Repeat no party, term, contact detail, summary, or offer after it. In a host that
+renders no card, report from the text fallback as usual.
 
 **A subagent's call renders nowhere.** A subagent returns the id and names the card that fits;
 the main conversation calls it.
@@ -498,20 +506,29 @@ call: it returns every recorded option, sorted and checked.
 
 ### `show_official`
 
-`id` (UUID, required), from `search_people` after resolving identity. It has no `response_format`.
-Use it when the user wants to know who someone is or how to reach them. For how they voted, use
-`get_person_votes` or `show_person_record`.
+| Parameter | Type | Notes |
+| --- | --- | --- |
+| `id` | UUID, required | From `search_people` after resolving identity, or a `people_id` from `find_legislators` |
+| `latitude` | number, -90 to 90 | Optional, with `longitude`: a place to mark on the district map, such as `find_legislators`' `point` |
+| `longitude` | number, -180 to 180 | Optional, with `latitude` |
+
+It has no `response_format`. Pass `latitude` and `longitude` together or not at all; one without
+the other fails with `Error: Pass latitude and longitude together, or neither.` Use it when the user
+wants to know who someone is or how to reach them. For how they voted, use `get_person_votes` or
+`show_person_record`.
 
 In a host that supports MCP Apps it renders a contact card via
-`ui://cicada-guide/official-card-v17.html`: the photo, the seat line, party, contact buttons for
+`ui://cicada-guide/official-card-v18.html`: the photo, the seat line, party, contact buttons for
 every entry in `contact_options` (several of one kind open as a list under the row), a district map when `office.outline` exists, and a Recent votes
-panel. It shows no vote tally. The card asks the host for geolocation, and offers no location
-toggle on mobile, where hosts grant none; when the viewer turns location on, the map places them and, below the map, reads "You're in this district." or
-"You're not in this district." until dismissed; outside, a dashed line runs to the nearest edge. The
-card and its recent-votes and map panels sit side by side at one width. The location
-stays in the card and never reaches the server or you. The card does not show the term or other
-seats held; the text and `structuredContent` do. The tally covers only the votes it names; never
-use it to grade or rank.
+panel. It shows no vote tally. When the call passed `latitude` and `longitude`, the map opens on
+first render with that place marked, and the card makes no browser location request. Otherwise the
+map's location toggle asks the browser for the viewer's location; it appears only where the frame
+can use location, and when the host refuses it the toggle is removed with no message. With a
+location placed, the map reads "You're in this district." or "You're not in this district." below
+the map until dismissed; outside, a dashed line runs to the nearest edge. The card and its
+recent-votes and map panels sit side by side at one width. A browser location stays in the card and
+never reaches the server or you. The result never repeats `latitude` and `longitude`. The card does
+not show the term or other seats held; the text and `structuredContent` do.
 
 The text fallback:
 
@@ -546,18 +563,88 @@ No email, website or phone number is on record.
 Contact details are absent for most officials. Report only the ones it returns, say "not on record"
 for the rest, and never supply one from elsewhere.
 
+### `find_legislators`
+
+Finds the state legislators who represent a street address, a map point, a ZIP code, or a state
+legislative district. Pass exactly one lookup mode: `address`; `latitude` and `longitude`; `zip`; or
+`state` and `district` (with `chamber` optional). Any other combination fails with `Error: Pass
+exactly one of: address; latitude and longitude; zip; or state and district (chamber optional).`
+
+| Parameter | Type | Notes |
+| --- | --- | --- |
+| `address` | string, max 200 | A street address with city and state, or with ZIP. The server sends it to the U.S. Census Bureau geocoder to find its point |
+| `latitude` | number, -90 to 90 | With `longitude`; a point in the United States, looked up with no geocoding |
+| `longitude` | number, -180 to 180 | With `latitude` |
+| `zip` | string, five digits | Looked up with no geocoding. A ZIP code can span several districts |
+| `state` | string, two letters | With `district`: a U.S. state's two-letter code |
+| `district` | string, max 40 | With `state`: the district as the state numbers or names it, such as `"21"` or `"4A"` |
+| `chamber` | `"upper"` \| `"lower"` | With `state` and `district` only. `upper` is the Senate, `lower` the House or Assembly; omit it for both |
+| `response_format` | `"markdown"` \| `"json"` | Default `"markdown"` |
+
+`structuredContent` carries:
+
+- `districts` — always present, empty when nothing matched. Each has `state`, `chamber`
+  (`"upper"` or `"lower"`), `district`, `name`, and `legislators`. A ZIP lookup adds `zip_share`
+  to each: the share of the ZIP code's area that district covers, from 0 to 1.
+- `districts[].legislators` — the seat's current holders: `people_id`, `name`, `party`,
+  `office_title`, `term_start`, `term_end`. When no current term is recorded, the holder whose
+  recorded term ended last comes back with `term_ended: true`, and the text says that term ended
+  and no successor is recorded, so they may no longer hold the seat. Empty when no legislator is
+  recorded for the seat; the text then reads `No legislator is recorded for this district. Do not
+  guess one.`
+- `matched_address` — address lookups only: the address the geocoder matched. The text opens with
+  `Matched address: <address>. Confirm with the user that this is the right place.`
+- `point` — address and point lookups only: `{ latitude, longitude }`. Pass it to `show_official`
+  as `latitude` and `longitude` so the district map marks that place.
+
+The markdown text, for a point lookup:
+
+```text
+# State legislators
+
+## State Senate District 46
+IN district 46 · upper chamber (Senate)
+- **Andrea Hunley** (D) — State Senator · people_id <uuid>
+
+## State House District 97
+IN district 97 · lower chamber (House or Assembly)
+- **Justin Moed** (D) — State Representative · people_id <uuid>
+
+Call show_official with id=<people_id> for a legislator's contact card.
+Pass latitude=39.767221 and longitude=-86.161793 to show_official as well, so its district map marks this place.
+```
+
+A ZIP lookup's text says when the ZIP code spans several districts, gives each district's share as
+`covers 63% of the ZIP code's area`, and says only a street address picks one. Verified live
+2026-12-02: `zip: "46204"` returned one Senate district and three House districts. A `state` and
+`district` lookup with no `chamber` returns each chamber that has a district by that name.
+
+Empty and failed lookups:
+
+- An address the geocoder cannot match returns empty `districts` and text asking for a fuller
+  street address, or a lookup by ZIP code or by state and district.
+- When the geocoder cannot be reached: `Error: The address lookup (the U.S. Census Bureau geocoder)
+  is unavailable right now. Try again in a moment, or look the seat up by zip, or by state and
+  district.` Retry once, or ask for a ZIP code or a district.
+- A `state` that is not a U.S. state's code, or a `district` that is not a number or name, fails
+  with an `Error:` line saying so. A district not recorded under that name returns empty
+  `districts` and text naming what was looked up.
+
+Members of Congress and local officials are not covered. The server keeps the address, ZIP code,
+coordinates, matched address, and point out of its analytics and logs; never put them in `context`.
+
 ### `show_person_record`
 
 `id` (UUID, required), from `search_people` after resolving identity. It has no `response_format`.
 
 In a host that supports MCP Apps it renders a legislator record via
-`ui://cicada-guide/legislator-record-v25.html`: the seat (no contact buttons), the vote history
-with session, vote, and subject filters, and the bills they sponsored. The card loads the votes
-through `get_person_votes` itself; its session picker lists only sessions with the legislator's
-votes, newest first. Its tally shows the legislator's whole recorded record when the card could
-fetch `totals` (a caption says so), and otherwise counts only the votes loaded, with a caption
-saying how many and whether more are on record. Quote the card's tally only with the scope its
-caption states. Tapping a vote, or a sponsored bill's "Show in the conversation"
+`ui://cicada-guide/legislator-record-v26.html`: the seat (no contact buttons), the vote history with
+session, vote, and subject filters, and the bills they sponsored. The card loads the votes through
+`get_person_votes` itself; its session picker lists only sessions with the legislator's votes,
+newest first, and scrolls past about five rows. Its tally shows the legislator's whole recorded
+record when the card could fetch `totals` (a caption says so), and otherwise counts only the votes
+loaded, with a caption saying how many and whether more are on record. Quote the card's tally only
+with the scope its caption states. Tapping a vote, or a sponsored bill's "Show in the conversation"
 button, posts the same show-bill request as the results card (see [`show_bill`](#show_bill)); the
 card opens no bill itself.
 

@@ -132,15 +132,17 @@ card from `show_official`. In a card-rendering host that card shows the photo, t
 contact option on record as buttons, a district map when an outline exists, and a Recent
 votes panel.
 
-**Done looks like:** an answer that states the seat (office, state, chamber, district) as recorded,
-names which contact details are on record and which are not, and ends with the contact card or
-its text version. Contact details are not on record for most officials; when they are absent the
-answer says so instead of guessing an address or number.
+**Done looks like:** an answer that ends with the contact card, with nothing written after it, or,
+in a host without cards, a text answer that states the seat (office, state, chamber, district) as
+recorded and names which contact details are on record and which are not. Contact details are not on
+record for most officials; when they are absent the answer says so instead of guessing an address or
+number.
 
 Two things to know about legislator questions:
 
-- **Use a name.** No tool maps an address or ZIP code to a legislator, so "who is my
-  representative" gets a question back asking for the legislator's name and state.
+- **Use a name or a place.** "Who is my representative" gets a question back asking for your
+  street address, ZIP code, or state and district number. A ZIP code can span several districts,
+  so only a street address picks one.
 - **Same name, different people.** Legislator search returns name and party only. When a name
   matches more than one person, Claude lists the candidates and asks which one you mean rather
   than picking.
