@@ -5,7 +5,14 @@ use, see the [tool reference](../plugin/skills/get-legislation/references/tool-r
 
 ## The server doesn't show up, or shows as disconnected
 
-Run `/mcp` in Claude Code. The plugin's server is listed as `guide-public`.
+In **Claude Code**, run `/mcp`. The plugin's server is listed as `guide-public`.
+
+In **claude.ai** or **Cowork**, open **Connectors** / **Integrations**, verify that
+`cicada.guide` / `guide-public` is enabled and connected (completing any optional sign-in prompt
+if shown), and start a new chat. If an expired or revoked token returns HTTP 401 (`invalid_token`),
+sign in again or remove saved credentials to return to anonymous access.
+
+In Claude Code, check these steps in order:
 
 1. **Check the server is up.** `curl https://anthropic.cicada.guide/health` should return
    `{"status":"ok"}`. If it doesn't, the hosted server is down, and nothing on your side will
@@ -33,10 +40,11 @@ sign in again, or remove the connection's saved credentials to go back to anonym
 
 ## Slash commands are missing
 
-`/help` should list `/cicada-guide:research-legislation`, `/cicada-guide:voting-record`, and
-`/cicada-guide:contact-legislator`. If they're missing, the plugin isn't enabled in this session:
-see step 2 above. The always-on skill has no command; it loads by itself when you ask about state
-legislation.
+`/help` should list `/cicada-guide:research-legislation`, `/cicada-guide:voting-record`,
+`/cicada-guide:contact-legislator`, `/cicada-guide:compare-states`,
+`/cicada-guide:session-digest`, and `/cicada-guide:setup-defaults`. If they're missing, the
+plugin isn't enabled in this session: see step 2 above. The always-on skill has no command; it
+loads by itself when you ask about state legislation.
 
 ## A call fails with "has not been loaded yet"
 
@@ -212,8 +220,10 @@ street address, ZIP code, or state and district number, and Claude looks the sea
 
 If no cicada-guide tools are available in the session, Claude says the `guide-public` server isn't
 connected rather than answering from general knowledge. See
-[the server doesn't show up](#the-server-doesnt-show-up-or-shows-as-disconnected) above: run
-`/mcp`, then start a new session.
+[the server doesn't show up](#the-server-doesnt-show-up-or-shows-as-disconnected) above: in Claude
+Code run `/mcp` and start a new session; in **claude.ai** or **Cowork** open **Connectors** /
+**Integrations**, verify `cicada.guide` / `guide-public` is enabled and connected, and start a new
+chat.
 
 ## Using a host other than Claude Code
 
