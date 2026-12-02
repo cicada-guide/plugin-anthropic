@@ -228,7 +228,7 @@ ask.
 ```
 
 Write the `headline` and `summary`, including when the text could not be read, under the rules in
-`SKILL.md` under **Cards** ("Always pass `show_bill` both a `headline` and a `summary`").
+`SKILL.md` under **Cards** ("Always call `show_bill` with both a `headline` and a `summary`").
 
 Depending on the host, `show_bill` hands you either its text fallback or its `structuredContent`.
 Neither carries the floor votes or sponsors the card fetches for itself, so take those claims from

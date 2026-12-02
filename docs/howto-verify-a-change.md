@@ -115,8 +115,10 @@ Then confirm the plugin loaded:
 
 - **`/mcp`** lists `guide-public` as connected. If it does not, see
   [Troubleshooting](troubleshooting.md#the-server-doesnt-show-up-or-shows-as-disconnected).
-- **`/help`** lists `/cicada-guide:research-legislation`, `/cicada-guide:voting-record`, and
-  `/cicada-guide:contact-legislator`, plus any command you added.
+- **`/help`** lists the six slash commands — `/cicada-guide:research-legislation`,
+  `/cicada-guide:voting-record`, `/cicada-guide:contact-legislator`,
+  `/cicada-guide:compare-states`, `/cicada-guide:session-digest`, and
+  `/cicada-guide:setup-defaults` — plus any command you added.
 
 Try the entry point you changed, then one you didn't, to catch a rule you moved from one file to
 another. These questions exercise each one:

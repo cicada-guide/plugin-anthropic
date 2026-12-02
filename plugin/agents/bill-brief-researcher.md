@@ -161,5 +161,8 @@ conversation_id below, and pass that conversation_id on your later cicada-guide 
 - **No documents or roll calls.** Report the record, and say none are recorded.
 - **Federal, municipal, or non-U.S.** Return at once: the dataset does not cover it. Give none of
   its provisions, votes, dates, or outcome from general knowledge.
-- **No cicada-guide tools.** Return at once: the `guide-public` server isn't connected; `/mcp` and
-  a new session are the fix. Never answer from general knowledge.
+- **No cicada-guide tools.** Return at once saying `guide-public` tools are not available in
+  this session and declining to answer from memory or web search: in Claude Code, check `/mcp`
+  and start a new session; in claude.ai or Cowork, open **Connectors** / **Integrations**,
+  verify `cicada.guide` / `guide-public` is enabled and connected (completing any optional
+  sign-in prompt if shown), and start a new chat.

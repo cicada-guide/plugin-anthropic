@@ -57,22 +57,27 @@ below exists.
 
 ## Skills and agents
 
-The plugin ships four skills and two subagents. There are three kinds of entry point, and each
-reaches the model differently:
+The plugin ships seven skills (one always-on skill and six slash commands) and four subagents.
+There are three kinds of entry point, and each reaches the model differently:
 
 | Kind | Where | How it loads |
 | --- | --- | --- |
 | Always-on skill | `plugin/skills/get-legislation/` | Loads automatically on any state-legislation question. Its `references/` hold the tool reference, workflows, the governor-action table and project-settings contract |
-| Slash-command skills | `plugin/skills/research-legislation/`, `plugin/skills/voting-record/`, `plugin/skills/contact-legislator/` | Run as `/cicada-guide:<name>`, or when Claude judges a request needs the full workflow |
-| Subagents | `plugin/agents/*.md`: `bill-brief-researcher`, `legislator-disambiguator` | Dispatched by Claude for long, autonomous jobs; each returns one consolidated report |
+| Slash-command skills | `plugin/skills/research-legislation/`, `plugin/skills/voting-record/`, `plugin/skills/contact-legislator/`, `plugin/skills/compare-states/`, `plugin/skills/session-digest/`, `plugin/skills/setup-defaults/` | Run as `/cicada-guide:<name>`, or when Claude judges a request needs the full workflow |
+| Subagents | `plugin/agents/*.md`: `bill-brief-researcher`, `legislator-disambiguator`, `multi-state-researcher`, `voting-record-researcher` | Dispatched by Claude for long, autonomous jobs; each returns one consolidated report |
 
-The three slash commands each own one workflow and end with a card when the answer fits one:
+The six slash commands each own one workflow and end with a card when the answer fits one:
 `research-legislation` writes a sourced brief on one bill and ends with `show_bill`, or lists the
 bills that match a topic; `voting-record` covers a legislator's history, their vote on one bill, or
 one roll call by party, and ends with `show_person_record` or `show_bill`; `contact-legislator`
 resolves one legislator by name, or by a street address, ZIP code, or district through
-`find_legislators`, and ends with `show_official`, with no text after the card. A request about "my
-senator" without a name gets a question back asking where the user lives.
+`find_legislators`, and ends with `show_official`, with no text after the card (a request about
+"my senator" without a name asks where the user lives); `compare-states` compares a topic or named
+bills across two or more states side by side, calling `show_bill` only if the user picks one focal
+bill; `session-digest` summarizes one legislative session (Mode A) or sweeps statuses across named
+bills (Mode B), calling `show_bill` only if the user picks one bill; and `setup-defaults` queries
+`list_states` and `list_sessions` to print a read-only `.claude/cicada-guide.local.md` snippet
+without modifying files or showing a card.
 
 Two design rules follow from how they load.
 
@@ -120,7 +125,8 @@ short text update naming what they are viewing; it carries names, not ids.
 dispatched it, not to the user, so a card it opened would render nowhere. Each agent ends its report
 with the card that fits, such as `show_bill {id, headline, summary}`, and the main conversation
 calls it.
-`legislator-disambiguator` calls `show_official` only to read a candidate's recorded seat.
+`legislator-disambiguator` and `voting-record-researcher` call `show_official` only to read a
+candidate's recorded seat.
 
 A legislator's chamber and district come only from `show_official` and `show_person_record`, which
 return the recorded seat. `search_people` and `get_person` return a name and party only.
@@ -143,6 +149,7 @@ per-user and gitignored. Nothing user-specific belongs in this repo.
 | Script | When | What it proves |
 | --- | --- | --- |
 | `scripts/check.mjs` | Every pull request and push to `main` (`.github/workflows/check.yml`) | Offline invariants: versions, manifest names, the pinned endpoint and server key, frontmatter, agent allowlists, links, tool counts in prose, restated numbers, required rules per entry point, and wording that critiques the dataset |
+| `scripts/hook-check.mjs` | Maintainer `PostToolUse` hook in `.claude/settings.json` on `Write\|Edit` under `plugin/` or `.claude-plugin/` (never shipped in `plugin/`) | Runs `scripts/check.mjs` immediately after plugin or manifest edits in a local repo checkout; tested by `scripts/test-hook-check.mjs` |
 | `scripts/check-live-tools.mjs` | Nightly and on demand (`.github/workflows/live-tools.yml`), never on a pull request | The tool lists in the README, the always-on skill and the tool reference match the live `tools/list`, and no example passes a parameter the schema lacks |
 
 The live check stays off pull requests so that a server outage cannot block a merge. Neither

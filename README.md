@@ -25,9 +25,12 @@ plugin is enabled. Signing in is optional: some hosts, such as claude.ai, offer 
 sign-in when you connect, and every tool works the same either way. If the tools don't appear, start a new session: a host reads
 plugin configuration when a session starts.
 
-To verify, run `/mcp` and check that `guide-public` (listed under the cicada-guide plugin) shows as
-connected. If it doesn't, see [Troubleshooting](docs/troubleshooting.md). The server provides the
-tools listed under [Tools](#tools) below; that set grows as tools are added.
+To verify in **Claude Code**, run `/mcp` and check that `guide-public` (listed under the
+cicada-guide plugin) shows as connected. In **claude.ai** or **Cowork**, open **Connectors** /
+**Integrations**, verify `cicada.guide` / `guide-public` is enabled and connected (completing any
+optional sign-in prompt if shown), and start a new chat. If it doesn't connect, see
+[Troubleshooting](docs/troubleshooting.md). The server provides the tools listed under
+[Tools](#tools) below; that set grows as tools are added.
 
 Claude Code may ask for approval before a tool runs. The tools only read legislative data, so you
 can allow them for the session. The plugin pre-approves no tool, so the slash commands below ask
@@ -46,20 +49,28 @@ Ask in plain language:
 - "Show me how the chamber split on that roll call"
 - "How do I contact Alabama Representative Rex Reynolds?"
 - "Who is my state senator? I live at 200 W Washington St, Indianapolis"
+- "Compare Alabama, Georgia, and Texas on data privacy"
+- "What is happening in Alabama's 2025 legislative session?"
+- "Check the status of Georgia HB 12, SB 5, and HB 101"
 - "Which states are in the data?"
 
 Name the state, and the session or year when you know it: the same bill number recurs across
 states and sessions.
 
-Three packaged skills drive longer workflows:
+Six packaged skills drive longer workflows:
 
 | Command | Purpose |
 | --- | --- |
 | `/cicada-guide:research-legislation <bill number or topic> [state] [year]` | Sourced brief on one bill: status, sponsors, text, roll calls, votes. A topic lists matching bills first |
 | `/cicada-guide:voting-record <legislator name> [state] [bill] [session or date range]` | One legislator's voting history or vote on one bill, or a party breakdown of one roll call |
 | `/cicada-guide:contact-legislator <name, address, ZIP, or district> [state]` | One legislator's recorded seat and contact details, on a contact card. Finds them by name, or by a street address, ZIP code, or state district |
+| `/cicada-guide:compare-states <topic> <states...> [year]` | Neutral side-by-side comparison of legislation on a topic or named bills across two or more states (or DC), grounded in bill text |
+| `/cicada-guide:session-digest [state] [year or session] [topic or bill numbers]` | Overview of one state legislative session (Mode A) or side-by-side status sweep across named bills (Mode B) |
+| `/cicada-guide:setup-defaults [state] [session]` | Read-only helper that queries live state and session names and prints a copy-ready `.claude/cicada-guide.local.md` snippet without writing files on disk |
 
-With no argument, each command asks which bill or legislator you mean, and in which state.
+With no argument, each research command asks which bill, legislator, states, or session you mean
+before running; `/cicada-guide:setup-defaults` lists jurisdictions and walks you through building
+the snippet.
 
 **Cards.** In hosts that render MCP Apps, answers end with the fitting card without being asked: a
 bill card after bill research, a legislator record after a voting-record question, and a contact
@@ -200,10 +211,17 @@ Full parameter reference: [`plugin/skills/get-legislation/references/tool-refere
   Claude reach for it when a request calls for a voting record.
 - **`contact-legislator`** — the `/cicada-guide:contact-legislator` workflow. Invoke it by name, or
   let Claude reach for it when a request asks how to reach a legislator.
+- **`compare-states`** — the `/cicada-guide:compare-states` workflow. Compares legislation on a
+  topic or named bills across two or more states (or DC) side by side, grounded in bill text.
+- **`session-digest`** — the `/cicada-guide:session-digest` workflow. Summarizes activity in one
+  legislative session or sweeps recorded statuses across multiple named bill numbers.
+- **`setup-defaults`** — the `/cicada-guide:setup-defaults` workflow. Queries `list_states` and
+  `list_sessions` to print a copy-ready `.claude/cicada-guide.local.md` snippet without modifying
+  any files on disk.
 
 ## Agents
 
-Two subagents handle work that would otherwise flood the conversation with intermediate tool
+Four subagents handle work that would otherwise flood the conversation with intermediate tool
 output. Claude dispatches them on its own when a request matches; each returns one consolidated
 report rather than its call-by-call traffic.
 
@@ -216,6 +234,13 @@ report rather than its call-by-call traffic.
   roll calls, and the vote breakdown. Same ground as `/cicada-guide:research-legislation`, run
   autonomously; it returns candidates instead of picking when the bill is ambiguous, since it cannot
   ask mid-run.
+- **`multi-state-researcher`** — compares a topic or set of bills across three or more states (or
+  DC), or reads full bill text across several states, returning per-state findings, a neutral
+  side-by-side summary table, and recorded gaps.
+- **`voting-record-researcher`** — runs heavy voting-history and roll-call lookups autonomously:
+  multi-page `get_person_votes` histories, JSON `bill.subjects` topic sweeps, chamber-wide roll
+  calls exceeding 500 rows (`get_votes` plus batched `search_people` `ids`), and one legislator's
+  votes across every roll call on a bill.
 
 A subagent's output is not shown as a card, so each one names the card that fits its result, and
 Claude shows it in the conversation.
@@ -241,8 +266,9 @@ anonymous either way.
 
 What the plugin runs, sends, and fetches:
 
-- **Runs no code of its own.** The plugin has no hooks, no local MCP server, and no scripts that
-  Claude Code executes; `scripts/` holds contributor checks that only a maintainer runs by hand.
+- **Runs no code of its own.** The shipped plugin has no hooks, no local MCP server, and no scripts
+  that Claude Code executes; repo-root `scripts/` and `.claude/settings.json` hold contributor
+  checks and maintainer hooks that run only when developing this repository (outside `plugin/`).
   Its one component that reaches the network is the remote MCP server in `plugin/.mcp.json`. The skills
   ask Claude to read one optional file in your project, `.claude/cicada-guide.local.md`, for
   default settings, and values from it such as `default_division` and `context_prefix` can go into
