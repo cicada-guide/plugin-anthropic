@@ -187,8 +187,8 @@ identity and seat only, so it does not replace the votes you read:
 { "tool": "show_person_record", "arguments": { "id": "<person uuid>" } }
 ```
 
-When the user says "my senator" or "my representative" without a name, ask for the legislator's
-name and state. No tool maps an address or district to a legislator.
+When the user says "my senator" or "my representative" without a name, find them first, as in
+"Find a legislator by address, ZIP or district" below, then read their votes by `people_id`.
 
 ## How did one legislator vote on one bill
 
@@ -287,11 +287,49 @@ details are not on record, never guess one, and do not offer a web search for on
 value on as recorded, and do not infer from its domain or form whether it is official, personal, or
 current. Never say what another site lists, and add no role, party office, or news about the person
 from outside the tools. When the seat line has no chamber or district, or `office` is `null`, say they
-are not recorded. In a card host the contact buttons are on screen: don't re-list them. For how the
-legislator voted, point to `show_person_record` and read votes through `get_person_votes`.
+are not recorded. For how the legislator voted, point to `show_person_record` and read votes through
+`get_person_votes`.
 
-No tool maps an address or district to a legislator. For "who is my representative", ask for the
-legislator's name and state rather than searching by address.
+In a card host, put no text after the card. The contact buttons, seat, and party are on screen, so
+anything the user needs to know (a seat other than the one asked about, a recorded term that ended,
+which contact details are not on record) goes in a short message before the `show_official` call,
+and the turn ends with the card. In a host that renders no card, report from the text fallback
+after the call.
+
+## Find a legislator by address, ZIP or district
+
+For "who is my state senator" or "who represents me", ask for a street address, a ZIP code, or the
+state and district number, then pass exactly one lookup mode:
+
+```jsonc
+// 1a. a street address (geocoded by the U.S. Census Bureau)
+{ "tool": "find_legislators", "arguments": { "address": "200 W Washington St, Indianapolis, IN 46204" } }
+// 1b. or a ZIP code
+{ "tool": "find_legislators", "arguments": { "zip": "46204" } }
+// 1c. or a numbered district, with the chamber when the request names one
+{ "tool": "find_legislators", "arguments": { "state": "TX", "district": "106", "chamber": "lower" } }
+
+// 2. the contact card for the chosen legislator, marking the looked-up point on its map
+{ "tool": "show_official", "arguments": { "id": "<people_id>", "latitude": 39.767221, "longitude": -86.161793 } }
+```
+
+- Keep the address and ZIP code out of `context`; write `Looking up the state legislative districts
+  for a user-supplied address`.
+- When the result has `matched_address`, confirm it with the user.
+- A ZIP code can span several districts. List each with its share (`zip_share`) and ask for the
+  street address before naming anyone as the user's legislator.
+- An address lookup returns a Senate and a House district, and a district can have more than one
+  member. Keep the legislators in the chamber the request names, if any (`chamber` goes only with
+  `state` and `district`; filter an address or ZIP result yourself). When more than one is still
+  left, list them and ask which one.
+- An empty `legislators` list means no legislator is recorded for that district: say so and never
+  guess one. A holder with `term_ended: true` has a recorded term that ended and may no longer hold
+  the seat: say so in the message before the card.
+- Pass `point` as `latitude` and `longitude` only when the result has one (address and point
+  lookups). A ZIP or district lookup has none; call `show_official` with `id` alone.
+- An unmatched address returns no districts: ask for a fuller street address, or a ZIP code or
+  district. A geocoder `Error:` says the address lookup is unavailable: offer the ZIP code or
+  district lookup.
 
 ## Votes by subject
 

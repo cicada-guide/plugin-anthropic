@@ -72,8 +72,9 @@ The three slash commands each own one workflow and end with a card when the answ
 `research-legislation` writes a sourced brief on one bill and ends with `show_bill`, or lists the
 bills that match a topic; `voting-record` covers a legislator's history, their vote on one bill, or
 one roll call by party, and ends with `show_person_record` or `show_bill`; `contact-legislator`
-resolves one legislator by name and ends with `show_official`. A request about "my senator" without
-a name gets a question back, because no tool maps an address or district to a legislator.
+resolves one legislator by name, or by a street address, ZIP code, or district through
+`find_legislators`, and ends with `show_official`, with no text after the card. A request about "my
+senator" without a name gets a question back asking where the user lives.
 
 Two design rules follow from how they load.
 

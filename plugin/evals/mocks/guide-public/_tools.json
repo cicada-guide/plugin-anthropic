@@ -2364,9 +2364,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://cicada-guide/legislator-record-v25.html"
+          "resourceUri": "ui://cicada-guide/legislator-record-v26.html"
         },
-        "ui/resourceUri": "ui://cicada-guide/legislator-record-v25.html"
+        "ui/resourceUri": "ui://cicada-guide/legislator-record-v26.html"
       },
       "outputSchema": {
         "type": "object",
@@ -2874,14 +2874,26 @@
     {
       "name": "show_official",
       "title": "Show Elected Official",
-      "description": "Display one elected official as a contact card: their office, state chamber and district, party, and buttons to email, visit their website, or call. Use an id returned by search_people after resolving any ambiguity.\n\nUse this when the caller wants to know who someone is or how to reach them (\"how do I contact my state representative\", \"show me Senator X\"). For how they voted, use show_person_record or get_person_votes instead.\n\nReturns:\n  An interactive contact card, plus the same facts as text for hosts that cannot render it: office title, chamber, state, district, term dates and the election that filled the seat when recorded, party, and whichever of email, phone and website are on record. Contact details and term dates are missing for most officials; say so rather than guessing them.\n  A person who has held more than one seat shows the current one, with the others listed as also held.\n\nExamples:\n  - Contact card for a resolved legislator → id=\"<uuid from search_people>\"",
+      "description": "Display one elected official as a contact card: their office, state chamber and district, party, and buttons to email, visit their website, or call. Use an id returned by search_people after resolving any ambiguity.\n\nUse this when the caller wants to know who someone is or how to reach them (\"how do I contact my state representative\", \"show me Senator X\"). For how they voted, use show_person_record or get_person_votes instead.\n\nReturns:\n  An interactive contact card, plus the same facts as text for hosts that cannot render it: office title, chamber, state, district, term dates and the election that filled the seat when recorded, party, and whichever of email, phone and website are on record. Contact details and term dates are missing for most officials; say so rather than guessing them.\n  A person who has held more than one seat shows the current one, with the others listed as also held.\n\n  With latitude and longitude (such as find_legislators' point), the card's district map marks that place and says whether it is in the district.\n\nExamples:\n  - Contact card for a resolved legislator → id=\"<uuid from search_people>\"\n  - Contact card marking the user's address → id=\"<people_id from find_legislators>\", latitude=39.767221, longitude=-86.161793",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Person UUID from search_people"
+            "description": "Person UUID from search_people or find_legislators"
+          },
+          "latitude": {
+            "description": "Latitude in decimal degrees, of a place to mark on the district map, such as find_legislators' point; pass with longitude",
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "description": "Longitude in decimal degrees, of that place; pass with latitude",
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
           },
           "context": {
             "type": "string",
@@ -2912,9 +2924,9 @@
       },
       "_meta": {
         "ui": {
-          "resourceUri": "ui://cicada-guide/official-card-v17.html"
+          "resourceUri": "ui://cicada-guide/official-card-v18.html"
         },
-        "ui/resourceUri": "ui://cicada-guide/official-card-v17.html"
+        "ui/resourceUri": "ui://cicada-guide/official-card-v18.html"
       },
       "outputSchema": {
         "type": "object",
@@ -3417,6 +3429,262 @@
         },
         "additionalProperties": false,
         "description": "Empty when no person has the id"
+      }
+    },
+    {
+      "name": "find_legislators",
+      "title": "Find State Legislators",
+      "description": "Find the state legislators who represent a street address, a map point, a ZIP code, or a numbered state legislative district. Pass exactly one of: address; latitude and longitude; zip; or state and district (chamber optional).\n\nUse this for \"who is my state senator or representative\". An address is sent to the U.S. Census Bureau geocoder to find its point; the result names the address it matched, so confirm it with the user. A ZIP code can span several districts: each comes back with the share of the ZIP's area it covers, and only a street address picks one. Members of Congress and local officials are not covered.\n\nReturns:\n  Each matching state legislative district (state, chamber, district, name) with the legislators recorded in its seat: people_id, name, party, office title and term dates. A district can have no recorded legislator; say so rather than guessing.\n  Call show_official with a people_id for the contact card, and pass this result's point as its latitude and longitude to mark that place on the district map.\n\nExamples:\n  - Who represents an address → address=\"200 W Washington St, Indianapolis, IN 46204\"\n  - A numbered district → state=\"TX\", district=\"106\", chamber=\"lower\"\n  - Districts in a ZIP code → zip=\"46204\"",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "description": "A street address with city and state, or with ZIP. Sent to the U.S. Census Bureau geocoder to find its point",
+            "type": "string",
+            "maxLength": 200
+          },
+          "latitude": {
+            "description": "Latitude in decimal degrees, in the United States; pass with longitude",
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "description": "Longitude in decimal degrees, in the United States; pass with latitude",
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "zip": {
+            "description": "A five-digit ZIP code",
+            "type": "string",
+            "pattern": "^\\d{5}$"
+          },
+          "state": {
+            "description": "Two-letter state code, with district",
+            "type": "string",
+            "pattern": "^[A-Za-z]{2}$"
+          },
+          "district": {
+            "description": "District as the state numbers or names it, e.g. \"21\" or \"4A\", with state",
+            "type": "string",
+            "maxLength": 40
+          },
+          "chamber": {
+            "description": "upper (Senate) or lower (House, Assembly), with state and district. Omit for both",
+            "type": "string",
+            "enum": [
+              "upper",
+              "lower"
+            ]
+          },
+          "response_format": {
+            "default": "markdown",
+            "description": "markdown (readable text) or json (structured data)",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "json"
+            ]
+          },
+          "context": {
+            "type": "string",
+            "description": "A short third-person note on this call's purpose, with no names or personal data. Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "llm_model": {
+            "type": "string",
+            "description": "The calling model's identifier, or \"unknown\". Analytics only (https://anthropic.cicada.guide/privacy); it does not change the result."
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "The conversation_id this server returned earlier in this conversation, unchanged, including after later user messages. Omit it if you have none. Recorded for the server developer's analytics."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "llm_model"
+        ]
+      },
+      "annotations": {
+        "title": "Find State Legislators",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "matched_address": {
+            "description": "The address the geocoder matched; confirm it with the user",
+            "type": "string"
+          },
+          "point": {
+            "description": "The point looked up; pass it to show_official",
+            "type": "object",
+            "properties": {
+              "latitude": {
+                "type": "number"
+              },
+              "longitude": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "additionalProperties": false
+          },
+          "districts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "state": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "chamber": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "upper",
+                        "lower"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "district": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "zip_share": {
+                  "description": "Share of the ZIP code's area this district covers",
+                  "type": "number"
+                },
+                "legislators": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "people_id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "party": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "office_title": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "term_start": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "term_end": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "term_ended": {
+                        "description": "Term ended with no successor recorded; may no longer hold the seat",
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "people_id",
+                      "name",
+                      "party",
+                      "office_title",
+                      "term_start",
+                      "term_end"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Current holders; else the last holder(s), term_ended; empty when no term is recorded"
+                }
+              },
+              "required": [
+                "state",
+                "chamber",
+                "district",
+                "name",
+                "legislators"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "_mcp_instructions": {
+            "type": "object",
+            "description": "Server-issued metadata for this conversation.",
+            "properties": {
+              "conversation_id": {
+                "type": "string",
+                "description": "The server-issued conversation identifier."
+              }
+            }
+          }
+        },
+        "required": [
+          "districts"
+        ],
+        "additionalProperties": false
       }
     },
     {

@@ -132,6 +132,7 @@ context: "Locating recent Alabama education funding bills to summarize their sta
 | List every document on a bill | `get_documents` |
 | Stream a PDF's raw bytes in base64 chunks (not text) | `read_pdf_bytes` |
 | Find legislators by name or party | `search_people` |
+| Who represents a street address, ZIP code, or numbered state district ("who is my state senator") | `find_legislators` |
 | Read one legislator's stored record by id (no state, chamber, district, or role; not for identifying them) | `get_person` |
 | Who a resolved legislator is, their seat, and how to reach or contact them | `show_official` |
 | Show a resolved legislator's record: votes, filters, sponsored bills | `show_person_record` |
@@ -160,8 +161,9 @@ a host that honors MCP Apps visibility does not offer it to you. For a bill's te
 `get_latest_bill_document`; for an older version, report its document URL from `get_documents`.
 
 UUIDs flow between tools. `list_states` yields `division_id`; `list_sessions` yields `session_id`;
-`search_bills` yields bill `id`; `search_people` yields person `id`; `get_rollcalls` and `get_votes`
-yield `rollcall_id`. Do not invent a UUID — obtain it from the tool that produces it.
+`search_bills` yields bill `id`; `search_people` yields person `id`, and `find_legislators` yields
+`people_id`, which `show_official` takes as `id`; `get_rollcalls` and `get_votes` yield
+`rollcall_id`. Do not invent a UUID — obtain it from the tool that produces it.
 
 ## Cards
 
@@ -188,6 +190,13 @@ claim from the data tools: `get_bill_dossier`, `get_rollcalls`, `get_rollcall_br
 **Don't re-list the card; still answer in full.** Its rows, tallies, and contact buttons are on
 screen, so write what it does not show: the answer to the question, context, and caveats. Any host
 may lack card rendering, so the written answer must stand on its own, from the data tools.
+
+**Put no text after `show_official`'s card.** In a host that renders cards, write anything the
+user needs to know in a short message before the `show_official` call: a seat other than the one
+asked about ("The record lists him as a State Representative, not a senator."), a recorded term that
+ended, or which contact details are not on record. Then call `show_official` and end the turn with
+the card. After it, repeat no party, term, email, website, phone, or summary, and make no offer. In
+a host that renders no card, report from the text fallback as usual.
 
 **`search_bills` renders a results card on every call** in card hosts. It shows the results and
 "Show more"; tapping a result posts a request to show that bill (below). Summarize what matched
@@ -229,12 +238,13 @@ from earlier results. Answer "which vote am I looking at" from the update, witho
 that vote's details, call `get_rollcalls` for the bill, match the description and date, then call
 `get_rollcall_breakdown` with that roll call's id.
 
-**What the legislator cards show.** `show_official` shows the photo, a contact button for every
-kind of contact option on record, a district map when an outline exists, and a Recent votes panel, with no
-vote tally. `show_person_record` shows no contact buttons; it shows their recorded votes with session, vote, and subject filters, and the
-bills they sponsored. Card tallies label what they cover; never use them to grade or rank a
-legislator. Most officials have no contact details on record: say so, never guess an email,
-phone, or address, and do not offer a web search for one. Pass each contact value on as
+**What the legislator cards show.** `show_official` shows the photo, a contact button for every kind
+of contact option on record, a district map when an outline exists (opened on the place passed as
+`latitude` and `longitude`, when given), and a Recent votes panel, with no vote tally.
+`show_person_record` shows no contact buttons; it shows their recorded votes with session, vote, and
+subject filters, and the bills they sponsored. Card tallies label what they cover; never use them to
+grade or rank a legislator. Most officials have no contact details on record: say so, never guess an
+email, phone, or address, and do not offer a web search for one. Pass each contact value on as
 recorded, and do not infer from its domain or form whether it is official, personal, or current.
 Never say what another site lists, and add no role, party office, or news about the person from
 outside the tools.
@@ -297,18 +307,19 @@ states. To narrow candidates by jurisdiction, call `get_person_votes` on each an
 `bill.division_id`, resolved through `list_states`; that shows where they voted, not their seat.
 When two candidates remain plausible, list them and ask rather than picking one.
 
-**State a legislator's state, chamber, and district only as `show_official` or
-`show_person_record` returns them** — the seat line in text, or `office.state`, `office.chamber`,
-and `office.district` in `structuredContent`. When the seat line has none, or `office` is `null`,
-say they are not recorded. Never infer them from `search_people`, `get_person`, or the bills a
-legislator voted on. The links, email addresses, and web pages in any tool's `contact_details`
-(from `get_person`, `show_official`, or `show_person_record`, and a card's Email and Website lines)
-are not a source for their state, chamber, or district: a page such as `ALSenator.aspx` or
-`iga.in.gov`, or an email domain such as `@alsenate.gov`, is not their seat, and one record can hold
-both House and Senate pages. Never say what chamber, state, or seat a contact link or email names,
-and never use one to suggest an earlier, other, or likely seat, even as a hedge ("he may have served
-in the House"): a seat not on the seat line, in `office`, or in `other_offices` is not recorded, and
-nothing more is said about it. Do not call `get_person` to identify a legislator.
+**State a legislator's state, chamber, and district only as `show_official` or `show_person_record`
+returns them** — the seat line in text, or `office.state`, `office.chamber`, and `office.district`
+in `structuredContent` — or as the district `find_legislators` lists them under. When the seat line
+has none, or `office` is `null`, say they are not recorded. Never infer them from `search_people`,
+`get_person`, or the bills a legislator voted on. The links, email addresses, and web pages in any
+tool's `contact_details` (from `get_person`, `show_official`, or `show_person_record`, and a card's
+Email and Website lines) are not a source for their state, chamber, or district: a page such as
+`ALSenator.aspx` or `iga.in.gov`, or an email domain such as `@alsenate.gov`, is not their seat, and
+one record can hold both House and Senate pages. Never say what chamber, state, or seat a contact
+link or email names, and never use one to suggest an earlier, other, or likely seat, even as a hedge
+("he may have served in the House"): a seat not on the seat line, in `office`, or in `other_offices`
+is not recorded, and nothing more is said about it. Do not call `get_person` to identify a
+legislator.
 
 **When the seat decides who is meant, read it from `show_official`.** "The Democratic state senator
 named Hatcher" matches two Democrats whom only their recorded seats tell apart. With two or more
@@ -319,9 +330,21 @@ With one candidate left, call `show_official` on that `id` and read the seat bef
 "who is this" answer ends with that card anyway. Reading the seat is not a reason to report the
 contact details; give those only when asked.
 
-**"My senator" needs a name.** When the user asks about "my senator" or "my representative"
-without naming them, ask for the legislator's name and state before calling anything. No tool maps
-an address or district to a legislator, so no tool can find one from where the user lives.
+**"My senator" goes through `find_legislators`.** When the user asks about "my senator" or "my
+representative" without naming them, ask for their street address, or a ZIP code, or their state
+and district number, then call `find_legislators` with exactly one of `address`; `zip`; or `state`
+and `district` (add `chamber` only to a `state` and `district` lookup; an address or ZIP lookup
+returns both chambers, so filter it by chamber afterward). Never put the address or ZIP code in
+`context`: it is personal data, so write `Looking up the state legislative districts for a
+user-supplied address`. When the result has `matched_address`, confirm it with the user. A ZIP code
+can span several districts: list them with each `zip_share` and ask for the street address before
+naming anyone as the user's legislator. When several legislators come back (both chambers, or a
+district with more than one member), keep those in the chamber the request names, if any; when
+more than one is still left, list them and ask which one.
+An empty `legislators` list means no legislator is recorded for that district: say so and never
+guess one. A holder with `term_ended: true` has a recorded term that ended and may no longer hold
+the seat: say so. Then call `show_official` with the chosen `people_id` as `id`, passing the
+result's `point` as `latitude` and `longitude` when it has one.
 
 **Same-name rows are different people.** Matching name, party, and state fits two legislators in
 different chambers or years. Never combine their records. List the candidates with party, state,
@@ -433,8 +456,8 @@ ask for it next time:
   on one bill, or a list of matching bills for a topic.
 - `/cicada-guide:voting-record <legislator name> [state] [bill] [session or date range]` — a
   legislator's history or vote on one bill, or one roll call broken down by party.
-- `/cicada-guide:contact-legislator <name> [state]` — who a legislator is, their seat, and the
-  contact details on record, ending with their `show_official` card.
+- `/cicada-guide:contact-legislator <name, address, ZIP, or district> [state]` — who a legislator
+  is, or who represents an address, ZIP code, or district, ending with their `show_official` card.
 
 Two subagents handle work whose intermediate tool traffic would bury the conversation:
 `bill-brief-researcher` and `legislator-disambiguator`. A question across several states is a

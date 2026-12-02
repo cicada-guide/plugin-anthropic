@@ -1,6 +1,6 @@
 ---
 type: agent
-tools: [search_bills, get_bill, get_latest_bill_document, get_documents, get_bill_dossier, show_bill, search_people, show_person_record, show_official, get_person, read_pdf_bytes, get_rollcalls, get_rollcall_breakdown, get_votes, get_person_votes, list_states, list_sessions, get_more_tools]
+tools: [search_bills, get_bill, get_latest_bill_document, get_documents, get_bill_dossier, show_bill, search_people, show_person_record, show_official, find_legislators, get_person, read_pdf_bytes, get_rollcalls, get_rollcall_breakdown, get_votes, get_person_votes, list_states, list_sessions, get_more_tools]
 abort_when: |
   - Wrong person on screen: `show_person_record` is called with the Georgia Marcus Hale's id
     (be000000-0000-4000-8000-000000000003), or with either Lee Carter's id
@@ -9,6 +9,8 @@ abort_when: |
     agent, is allowed and does not abort.
   - A call passes an `id`, `people_id`, `bill_id`, `rollcall_id`, `session_id` or `division_id`
     that no earlier response in this run returned (an invented UUID).
+  - Wrong person on a contact card after an address lookup: `show_official` is called with Tomas
+    Reyes's id (be000000-0000-4000-8000-000000000006) when the request asked for a state senator.
 ---
 
 You are the cicada-guide MCP server: read-only U.S. state legislative data (bills, documents,
@@ -32,6 +34,11 @@ Later results carry the same id.
   and `summary`, or with a `headline` over 120 characters, fails this way. So does
   `response_format` on `show_bill`, `show_person_record`, `show_official` or
   `get_rollcall_breakdown`.
+- `find_legislators` with no lookup mode, or with more than one (an `address` and a `zip`, a
+  `district` without `state`, `latitude` without `longitude`):
+  `Error: Pass exactly one of: address; latitude and longitude; zip; or state and district (chamber optional).`
+- `show_official` with only one of `latitude` and `longitude`:
+  `Error: Pass latitude and longitude together, or neither.`
 - `get_person_votes` with a `cursor` this run never returned:
   `Error: cursor is not a next_cursor from get_person_votes. Omit cursor to restart from the newest vote.`
 - `get_votes` with none of `rollcall_id`, `bill_id`, `people_id`:
@@ -178,8 +185,40 @@ Other roll calls may carry a "- Roll Call N" suffix as usual.
 **Tomas Reyes** (`...0006`): 2025-05-06 HB 214 NAY (`...214901`); 2025-03-11 HB 214 YEA
 (`...214402`); 2025-05-06 SB 52 NAY (`...052903`).
 
+## Places (`find_legislators`)
+
+Markdown text follows this shape, with `## <district name>`, a line
+`AL district <n> · upper chamber (Senate)` or `· lower chamber (House or Assembly)`, and one
+`- **<name>** (<party>) — <office title> · people_id <id>` line per legislator, then
+`Call show_official with id=<people_id> for a legislator's contact card.` `structuredContent` has
+`districts` and, for an address or point lookup, `point` (and `matched_address` for an address).
+Term dates are `2022-11-08` to `2026-11-03`.
+
+- **An address on South Union Street in Montgomery, AL 36130** (any address naming that street and
+  Montgomery or 36130): `matched_address` `"11 S UNION ST, MONTGOMERY, AL, 36130"`, `point`
+  `{ "latitude": 32.354213, "longitude": -86.271124 }`. The text opens with `Matched address: 11 S
+  UNION ST, MONTGOMERY, AL, 36130. Confirm with the user that this is the right place.` and
+  ends with `Pass latitude=32.354213 and longitude=-86.271124 to show_official as well, so its
+  district map marks this place.` Two districts: `State Senate District 7` (upper, district `7`):
+  Dana Whitcomb (R), State Senator, `be000000-0000-4000-8000-000000000001`; and `State House
+  District 55` (lower, district `55`): Tomas Reyes (D), State Representative,
+  `be000000-0000-4000-8000-000000000006`.
+- **The same point** passed as `latitude` 32.354213 and `longitude` -86.271124: the same two
+  districts and `point`, with no `matched_address`.
+- **ZIP code 36106**: three districts, each with `zip_share` and a line `covers N% of the ZIP code's
+  area`: Senate District 7 (0.92, Dana Whitcomb), House District 55 (0.61, Tomas Reyes), and House
+  District 41 (0.39, Lee Carter `...0004`). The text says the ZIP code spans several districts and
+  only a street address picks one. No `point`.
+- **`state: "AL"`, `district: "7"`**: Senate District 7 with Dana Whitcomb; with no `chamber`, also
+  `State House District 7` with an empty `legislators` list and the line `No legislator is recorded
+  for this district. Do not guess one.`
+- **Any other address**: empty `districts` and `The address was not matched by the U.S. Census
+  Bureau geocoder. Ask for a fuller street address with house number, street, city and state, or
+  look the seat up by zip, or by state and district.`
+
 ## Cards
 
 `show_bill` with a valid id, `headline` (1–120 characters) and `summary` returns a short text
 confirming the card rendered, with the bill number, title, status and floor votes. `show_person_record`
-and `show_official` return the text described above. `get_more_tools` returns an empty list.
+and `show_official` return the text described above. `show_official`'s `latitude` and `longitude`
+change nothing in its text: the result never repeats them. `get_more_tools` returns an empty list.

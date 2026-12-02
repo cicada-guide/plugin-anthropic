@@ -23,8 +23,9 @@ The voting-record command handles three shapes of request:
 With no argument, the command asks which legislator and which state. Claude may also reach for it
 on its own when a question calls for a voting record.
 
-"My senator" or "my representative" without a name gets a question back: give the legislator's
-name and state. No tool maps an address or district to a legislator.
+"My senator" or "my representative" without a name gets a question back asking for your street
+address, ZIP code, or state and district number. Claude finds the legislators for that place, asks
+which one when there are several, and then reads their votes.
 
 ## A legislator's votes over time
 
