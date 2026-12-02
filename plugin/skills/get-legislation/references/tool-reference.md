@@ -278,7 +278,7 @@ status of exactly `Passed` is the bill's final status, dated when it became law,
 shows it as Enacted; one that only contains the word, such as `Passed Senate`, is not.
 
 **Every call also renders a results card** in a host that supports MCP Apps, via
-`ui://cicada-guide/bill-results-v20.html`. Each result names its state and session beside the bill
+`ui://cicada-guide/bill-results-v21.html`. Each result names its state and session beside the bill
 number, and a partial answer's `notice` shows above the list.
 Inline it lists the first three, with "Show all N"
 opening full screen; once every loaded result is shown, "Show more" pages with the same arguments. Tapping a result posts a user turn asking you to show that bill with
@@ -339,7 +339,7 @@ It is a general rule, not this bill's deadline: never compute a date from it. Th
 
 Like the other display tools, it has no `response_format`.
 
-Renders a bill card via `ui://cicada-guide/bill-workspace-v25.html` in hosts that support MCP Apps.
+Renders a bill card via `ui://cicada-guide/bill-workspace-v26.html` in hosts that support MCP Apps.
 The card shows the state and session, the status with its date, the bill number, and a title plate
 that shows your `headline` first; tapping the plate toggles to the official title and back. Then
 come four tabs. Overview holds the path to becoming law (Introduced, Engrossed, Enrolled, Passed,
@@ -503,7 +503,7 @@ Use it when the user wants to know who someone is or how to reach them. For how 
 `get_person_votes` or `show_person_record`.
 
 In a host that supports MCP Apps it renders a contact card via
-`ui://cicada-guide/official-card-v16.html`: the photo, the seat line, party, contact buttons for
+`ui://cicada-guide/official-card-v17.html`: the photo, the seat line, party, contact buttons for
 every entry in `contact_options` (several of one kind open as a list under the row), a district map when `office.outline` exists, and a Recent votes
 panel. It shows no vote tally. The card asks the host for geolocation, and offers no location
 toggle on mobile, where hosts grant none; when the viewer turns location on, the map places them and, below the map, reads "You're in this district." or
@@ -551,7 +551,7 @@ for the rest, and never supply one from elsewhere.
 `id` (UUID, required), from `search_people` after resolving identity. It has no `response_format`.
 
 In a host that supports MCP Apps it renders a legislator record via
-`ui://cicada-guide/legislator-record-v24.html`: the seat (no contact buttons), the vote history
+`ui://cicada-guide/legislator-record-v25.html`: the seat (no contact buttons), the vote history
 with session, vote, and subject filters, and the bills they sponsored. The card loads the votes
 through `get_person_votes` itself; its session picker lists only sessions with the legislator's
 votes, newest first. Its tally shows the legislator's whole recorded record when the card could
