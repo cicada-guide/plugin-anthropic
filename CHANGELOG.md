@@ -10,6 +10,8 @@ plugin's guidance, including updates made to match what the server returns.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-01
+
 ### Removed
 
 - **The promptfoo runner.** `promptfoo/` and its how-to, `docs/howto-run-promptfoo.md`, are gone.
@@ -28,6 +30,11 @@ plugin's guidance, including updates made to match what the server returns.
 
 ### Changed
 
+- Updated to match the server: signing in is now optional rather than unsupported. The server
+  publishes OAuth sign-in metadata through `https://clerk.cicada.guide`, so some hosts, such as
+  claude.ai, offer a sign-in on connect, while every tool stays open to anonymous callers and the
+  plugin sends no token. The README, `SECURITY.md`, the troubleshooting page (including the 401 an
+  expired token gets) and the architecture page say so.
 - **The eval suite tests the `voting-record` flow against a mocked server.** `plugin/evals/` now
   holds eight cases, each run three times with and without the plugin (48 runs), against a
   fictional Alabama world in `plugin/evals/mocks/guide-public/` instead of the live server: a
@@ -832,7 +839,8 @@ skill, agent or doc changed.
 - First public release: the `state-legislation`, `bill-research` and `voting-record` skills, the
   subagents, and the `guide-public` MCP server declaration.
 
-[Unreleased]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.8...HEAD
+[Unreleased]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.8...v0.13.0
 [0.12.8]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.7...v0.12.8
 [0.12.7]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.6...v0.12.7
 [0.12.6]: https://github.com/cicada-guide/plugin-anthropic/compare/v0.12.5...v0.12.6
