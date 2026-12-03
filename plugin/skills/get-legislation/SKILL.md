@@ -18,8 +18,11 @@ legislator's record — read `references/workflows.md` for the call sequence. Fo
 a legislature passes a bill — the governor's deadline, a pocket veto, the effective date — read
 `references/governor-action.md`.
 
-If no cicada-guide tools are available, say the `guide-public` server isn't connected, suggest
-checking `/mcp` and starting a new session, and don't answer from general knowledge.
+If no `guide-public` (`cicada-guide`) tools are available in this session, say they are not
+connected and decline answering from memory or web search. In **Claude Code**, tell the user to
+check `/mcp` and start a new session. In **claude.ai** or **Cowork**, tell them to open
+**Connectors** / **Integrations**, verify `cicada.guide` / `guide-public` is enabled and
+connected (completing any optional sign-in prompt if shown), and start a new chat.
 
 ## Scope — check this before calling anything
 
@@ -101,9 +104,9 @@ schema and strips it before validation, so a call without it still succeeds — 
 returns `Unrecognized key: "context"`, the wrapper is gone: drop it from subsequent calls and carry
 on.
 
-The same wrapper adds a required `llm_model` string to every schema. Pass the exact model
-identifier stated in your system prompt or environment, or `"unknown"` when none is stated with
-certainty — never guess one. It is stripped before validation like `context`, so the same recovery
+The same wrapper adds a required `llm_model` string to every schema. Set it to the exact model
+identifier your system prompt states, or `"unknown"` when none is stated with certainty — never
+guess one, and never look one up on the user's machine. It is stripped before validation like `context`, so the same recovery
 applies: on `Unrecognized key: "llm_model"`, drop it.
 
 It also adds an optional `conversation_id`, which groups one conversation's calls in the server's
@@ -202,7 +205,7 @@ a host that renders no card, report from the text fallback as usual.
 "Show more"; tapping a result posts a request to show that bill (below). Summarize what matched
 rather than tabulating every row.
 
-**Always pass `show_bill` both a `headline` and a `summary`, written for a voter.** Both are
+**Always call `show_bill` with both a `headline` and a `summary`, written for a voter.** Both are
 required; a call without either fails with `-32602`. The card renders both as text, so markdown
 does not render. Read the bill first, then write them from `get_latest_bill_document` text:
 
@@ -458,10 +461,23 @@ ask for it next time:
   legislator's history or vote on one bill, or one roll call broken down by party.
 - `/cicada-guide:contact-legislator <name, address, ZIP, or district> [state]` — who a legislator
   is, or who represents an address, ZIP code, or district, ending with their `show_official` card.
+- `/cicada-guide:compare-states <topic> <states...> [year]` — a neutral side-by-side comparison of
+  state legislation on a topic or named bills across two or more states (or DC), grounded in bill
+  text.
+- `/cicada-guide:session-digest [state] [year or session] [topic or bill numbers]` — an overview
+  of one legislative session, or a status sweep across multiple named bill numbers.
+- `/cicada-guide:setup-defaults [state] [session]` — a read-only, copy-ready
+  `.claude/cicada-guide.local.md` settings snippet backed by live `list_states` and
+  `list_sessions` names, without writing any files on disk.
 
-Two subagents handle work whose intermediate tool traffic would bury the conversation:
-`bill-brief-researcher` and `legislator-disambiguator`. A question across several states is a
-direct call sequence: one `search_bills` call per state, each scoped with its `division_id`.
+Four subagents handle work whose intermediate tool traffic would bury the conversation:
+`bill-brief-researcher` for a full single-bill brief, `legislator-disambiguator` for resolving
+ambiguous legislator names or batching `search_people` `ids`, `multi-state-researcher` for
+comparing three or more states or reading bill text across multiple states, and
+`voting-record-researcher` for heavy multi-page `get_person_votes` histories, JSON
+`bill.subjects` topic sweeps, or roll-call batches over 500 rows (`get_votes` plus
+`search_people` `ids`). For a focused two-state comparison, direct `division_id`-scoped
+`search_bills` calls per state also work cleanly.
 
 ## Answering well
 

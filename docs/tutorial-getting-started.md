@@ -54,16 +54,19 @@ Then run:
 /help
 ```
 
-The list should include the plugin's three slash commands:
+The list should include the plugin's six slash commands:
 
 - `/cicada-guide:research-legislation`
 - `/cicada-guide:voting-record`
 - `/cicada-guide:contact-legislator`
+- `/cicada-guide:compare-states`
+- `/cicada-guide:session-digest`
+- `/cicada-guide:setup-defaults`
 
 The always-on `get-legislation` skill has no command of its own. It loads by itself whenever you
 ask about state legislation.
 
-**Done looks like:** `guide-public` is connected and the three commands appear in `/help`.
+**Done looks like:** `guide-public` is connected and the six commands appear in `/help`.
 
 If `guide-public` is missing or disconnected, check that the server itself is up:
 

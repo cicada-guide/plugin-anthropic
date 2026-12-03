@@ -34,10 +34,38 @@ plugin's guidance, including updates made to match what the server returns.
   or district and look the seat up with `find_legislators`, where they used to ask for the
   legislator's name. The address never goes into the `context` string. The
   `legislator-disambiguator` agent, which cannot ask, tells the caller to do the same.
-- An eval case, `d-address-senator`, for an address lookup that ends with the senator's contact
-  card, and `find_legislators` in the eval mock.
+- Three new slash-command skills:
+  - `/cicada-guide:compare-states <topic> <states...> [year]` — compares legislation on a topic or
+    named bills across two or more U.S. states (or DC) side by side, grounded in
+    `get_latest_bill_document` text, with a neutral comparison table and **Queries & Gaps**.
+  - `/cicada-guide:session-digest [state] [year or session] [topic or bill numbers]` — summarizes
+    activity in one resolved legislative session (Mode A, capped to one page when unfiltered) or
+    sweeps recorded statuses across multiple named bill numbers (Mode B).
+  - `/cicada-guide:setup-defaults [state] [session]` — strictly read-only helper that queries
+    `list_states` and `list_sessions` to output a copy-ready `.claude/cicada-guide.local.md`
+    snippet without creating or editing any files on disk.
+- Two new subagents:
+  - `multi-state-researcher` (`color: cyan`) — runs 3+ state topic or multi-state bill-text
+    comparisons autonomously and returns **States & Sessions Checked**, **Findings by State**,
+    **Cross-State Summary**, **Gaps**, and **Card to show**.
+  - `voting-record-researcher` (`color: green`) — runs heavy multi-page `get_person_votes`
+    histories, JSON `bill.subjects` topic sweeps, and chamber roll calls exceeding 500 rows
+    (`get_votes` plus batched `search_people` `ids`) autonomously and returns a structured report
+    with card arguments.
+- Maintainer `PostToolUse` hook in `.claude/settings.json` running `scripts/hook-check.mjs` (tested
+  by `scripts/test-hook-check.mjs`) so edits under `plugin/` or `.claude-plugin/` trigger
+  `scripts/check.mjs` automatically during plugin development; `plugin/` itself continues to ship
+  no hooks or scripts.
+- `scripts/check.mjs` now enforces cross-host disconnect guidance (`/mcp`, `claude.ai`, and
+  `Cowork`) on every entry point and rejects `pass` immediately before `show` in `plugin/skills/`
+  and `plugin/agents/`.
 
 ### Changed
+
+- The `llm_model` guidance in the `get-legislation` skill and the tool reference says to take the
+  model identifier from the system prompt only, where it used to say "system prompt or environment".
+  The plugin never read anything from the machine for it; the new wording just stops it reading
+  that way.
 
 - Updated to match the server: card URIs follow the server's new shells, `bill-results-v21`,
   `bill-workspace-v26`, `legislator-record-v25` and `official-card-v17`. A card's own tool calls
@@ -59,6 +87,19 @@ plugin's guidance, including updates made to match what the server returns.
   address goes to the U.S. Census Bureau geocoder; and that Cloudflare can keep that request in its
   sampled request traces for a limited time.
 - `scripts/check-live-tools.mjs` checks backticked `find_` names against the live server too.
+- Cross-host disconnect guidance across all 11 entry points, `README.md`, `docs/troubleshooting.md`,
+  and `docs/howto-add-a-command-or-agent.md` now covers **claude.ai** and **Cowork**
+  (**Connectors** / **Integrations**) alongside Claude Code (`/mcp`).
+- Synchronized entry-point inventories and contributor docs across
+  `plugin/skills/get-legislation/SKILL.md`, `README.md`, `docs/architecture.md`, and
+  `docs/reference-commands-and-agents.md` for all seven skills and four subagents.
+
+### Removed
+
+- **The eval suite.** `plugin/evals/`, its cases and the mock `guide-public` server they ran
+  against are gone, along with the eval step in
+  [How to verify a change](docs/howto-verify-a-change.md) and in the maintainer harness. `plugin/`
+  now holds only what ships. Check guidance changes by loading the checkout into a real session.
 
 ## [0.13.0] - 2026-12-01
 

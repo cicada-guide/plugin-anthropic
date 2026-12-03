@@ -21,6 +21,7 @@ const failures = [];
 const fail = (file, line, message) =>
   failures.push(`${relative(ROOT, join(ROOT, file))}${line ? `:${line}` : ""}: ${message}`);
 
+const toPosix = (p) => p.replaceAll("\\", "/");
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 const flat = (text) => text.replace(/\s+/g, " ");
@@ -28,9 +29,14 @@ const flat = (text) => text.replace(/\s+/g, " ");
 function walk(dir, predicate) {
   const out = [];
   for (const entry of readdirSync(join(ROOT, dir))) {
-    const path = join(dir, entry);
-    if (statSync(join(ROOT, path)).isDirectory()) out.push(...walk(path, predicate));
-    else if (predicate(path)) out.push(path);
+    const path = toPosix(join(dir, entry));
+    if (statSync(join(ROOT, path)).isDirectory()) {
+      // evals/results/ holds gitignored local run artifacts (HTML/txt/log).
+      if (path === "evals/results" || path.endsWith("/evals/results")) continue;
+      out.push(...walk(path, predicate));
+    } else if (predicate(path)) {
+      out.push(path);
+    }
   }
   return out;
 }
@@ -153,14 +159,14 @@ for (const file of walk(PLUGIN_DIR, () => true)) {
 
 for (const file of entryPoints) {
   const text = read(file);
-  const match = text.match(/^---\n([\s\S]*?)\n---\n/);
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
   if (!match) {
     fail(file, 1, "missing YAML frontmatter");
     continue;
   }
   const fields = {};
   let lastKey = null;
-  for (const line of match[1].split("\n")) {
+  for (const line of match[1].split(/\r?\n/)) {
     const kv = line.match(/^([a-z-]+):\s*(.*)$/);
     if (kv) [lastKey, fields[kv[1]]] = [kv[1], kv[2]];
     else if (lastKey === "description" && line.trim()) fields.descriptionWraps = true;
@@ -272,6 +278,20 @@ for (const file of docFiles) {
   const text = read(file).replace(/\s+/g, " ");
   for (const m of text.matchAll(NO_SEAT)) {
     fail(file, 0, `"${m[0]}": show_official and show_person_record return chamber and district`);
+  }
+}
+
+// Anthropic's directory scanner flags `pass` immediately before `show` (for example
+// `pass \`show_bill\``) as a false-positive `pass show` credential pattern.
+const PASS_BEFORE_SHOW = /\bpass\s+`?show(?=_|\b)/gi;
+for (const file of docFiles.filter((f) => f.startsWith(`${PLUGIN_DIR}/`))) {
+  const text = read(file);
+  for (const m of text.matchAll(PASS_BEFORE_SHOW)) {
+    fail(
+      file,
+      lineOf(text, m.index),
+      `"${m[0].replace(/\s+/g, " ")}" puts "pass" before "show", which triggers the Anthropic directory scanner; reword (for example \`call \`show_bill\` with\`)`,
+    );
   }
 }
 
@@ -414,6 +434,13 @@ const REQUIRED = [
     rule: "both error shapes",
     when: () => true,
     needs: [/`Error:`/, /-32602/],
+  },
+  {
+    // Non-Claude Code hosts (claude.ai and Cowork) have no `/mcp` command; they connect via
+    // Connectors / Integrations instead.
+    rule: "cross-host disconnect guidance",
+    when: () => true,
+    needs: [/\/mcp/, /claude\.ai/i, /Cowork/i],
   },
 ];
 for (const file of entryPoints) {

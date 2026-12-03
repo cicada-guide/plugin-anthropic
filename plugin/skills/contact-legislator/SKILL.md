@@ -20,8 +20,11 @@ address, ZIP code, or district, ask for their street address (or a ZIP code, or 
 district number), then follow **1a. Find them by place**. Never guess a legislator from a location
 yourself.
 
-If no cicada-guide tools are available, say the `guide-public` server isn't connected, suggest
-checking `/mcp` and starting a new session, and don't answer from general knowledge.
+If no `guide-public` (`cicada-guide`) tools are available in this session, say they are not
+connected and decline answering from memory or web search. In **Claude Code**, tell the user to
+check `/mcp` and start a new session. In **claude.ai** or **Cowork**, tell them to open
+**Connectors** / **Integrations**, verify `cicada.guide` / `guide-public` is enabled and
+connected (completing any optional sign-in prompt if shown), and start a new chat.
 
 Supply the `context` string (15-25 words, third person) on each tool call, prefixed with
 `context_prefix` when the project sets one. Never put credentials, personal data, people's names, or
