@@ -12,8 +12,8 @@ plugin's guidance, including updates made to match what the server returns.
 
 ### Changed
 
-- The plugin's `displayName` is now "State Legislation Research" and its author name "Cicada
-  Guide", in the plugin manifest and its marketplace entry, so the plugin directory no longer
+- The plugin's `displayName` is now "Guide" and its author name "Cicada", in the plugin manifest
+  and its marketplace entry, so the plugin directory no longer
   reads the listing as resembling another plugin's name. The plugin `name`, `cicada-guide`, and
   every command and tool name are unchanged.
 
