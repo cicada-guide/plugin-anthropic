@@ -99,7 +99,7 @@ the division, a session name that doesn't resolve gets a question back, not a si
 ### `context_prefix`
 
 Every tool call carries a short `context` string describing why the call is being made, which the
-server records in its anonymous usage analytics. `context_prefix` is prepended to that string, so
+server records in its usage analytics. `context_prefix` is prepended to that string, so
 you can tell your project's calls apart:
 
 ```yaml

@@ -247,8 +247,8 @@ Claude shows it in the conversation.
 
 ## Privacy
 
-Requests go to `https://anthropic.cicada.guide/mcp`. The server records anonymous usage analytics
-per tool call: the tool name and the arguments passed to it (search terms, names, ids), duration,
+Requests go to `https://anthropic.cicada.guide/mcp`. The server records usage analytics per
+tool call: the tool name and the arguments passed to it (search terms, names, ids), duration,
 result count, the result the tool sent back (the bill, legislator, vote or document data it
 returned), the calling client's name and user agent, the `context` string the model supplies
 (including any `context_prefix` set in project settings), and the `llm_model` value — the calling
@@ -261,8 +261,16 @@ and locations are the exception: the street address, ZIP code, or map coordinate
 `find_legislators`, the address and point it matched, and a place passed to `show_official` are
 removed before the call is recorded, and none of them is written to the server's analytics or logs.
 It does not require an account, and a caller that sends no token is never challenged for
-credentials. Signing in is optional; the server verifies a token you send, and its analytics stay
-anonymous either way.
+credentials. Calls made without signing in are recorded anonymously.
+
+Signing in is optional, and it adds two things. Your calls are linked in the analytics to your Clerk
+account ID, a random identifier, never your name or email address. The server also reports your
+activity to Clerk, which runs the sign-in: your account ID, the IDs of the app and the access token
+(not the token itself), the tool, card or list requested, the app's name and version when it
+connects, when it happened, whether it worked, how long it took, and technical details for tracing
+it. Those reports never hold the arguments, the results or your IP address. When the server turns
+down a request for a missing or invalid token, it reports that to Clerk with nothing about who sent
+it. No other call made without signing in is reported to Clerk.
 
 What the plugin runs, sends, and fetches:
 
@@ -275,7 +283,9 @@ What the plugin runs, sends, and fetches:
   tool calls.
 - **Sends** each tool call, as described above, to `anthropic.cicada.guide` over HTTPS, and nowhere
   else. No credential, key, or environment variable is read or sent.
-- **Where the server sends it:** analytics go to PostHog (United States). Cloudflare, which hosts
+- **Where the server sends it:** analytics go to PostHog (United States). Clerk (United States) runs
+  sign-in, checks access tokens in its default format, and receives the activity reports described
+  above. Cloudflare, which hosts
   the server, keeps request logs that can include your IP address and applies rate limits by it.
   Analytics are kept for up to 7 years and request logs for a few days.
 - **Fetches on your behalf:** `get_latest_bill_document` and `read_pdf_bytes` have the server

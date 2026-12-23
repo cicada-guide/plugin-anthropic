@@ -31,7 +31,7 @@ Knowing the plugin's reach helps you judge whether a finding is in scope:
   `guide-public` tools included, follows the user's own permission settings.
 - **Analytics.** The server records each tool call's name and arguments, the result it returned,
   the model-written `context` string, and the calling model's identifier. [README.md](README.md#privacy) has the
-  full list.
+  full list, and what signing in adds.
 
 ## In scope
 
