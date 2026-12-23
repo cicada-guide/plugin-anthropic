@@ -50,7 +50,8 @@ releases. `scripts/check.mjs` fails until they agree.
 
 The server is public: no account or API key, and every tool is served to anonymous callers. Since
 2026-12-01 it also accepts an optional OAuth sign-in through `https://clerk.cicada.guide`, which
-claude.ai runs on Connect; the plugin sends no token. Its source lives in a private
+claude.ai runs on Connect; the plugin sends no token. A signed-in caller's activity is reported to
+Clerk, as [README.md](../README.md#privacy) describes. Its source lives in a private
 repository, so this repo treats the endpoint as a fixed external dependency. The endpoint is also
 unversioned: nothing announces a new, renamed or removed tool. That is why the nightly live check
 below exists.

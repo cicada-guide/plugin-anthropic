@@ -17,6 +17,11 @@ plugin's guidance, including updates made to match what the server returns.
   reads the listing as resembling another plugin's name. The plugin `name`, `cicada-guide`, and
   every command and tool name are unchanged.
 
+- Updated to match the server: the README's privacy section says what signing in adds. A signed-in
+  caller's calls are linked to their Clerk account ID in the server's analytics, and their activity
+  is reported to Clerk, without arguments or results. Signing in stays optional, and calls made
+  without it stay anonymous.
+
 ### Added
 
 - Updated to match the server: **`find_legislators` finds your state legislators by place.** Give
