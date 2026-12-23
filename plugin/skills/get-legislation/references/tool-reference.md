@@ -851,7 +851,7 @@ the dataset does not cover it.
 ### `read_pdf_bytes`
 
 Streams a PDF in base64 chunks using HTTP Range requests; a source that ignores Range is read from
-the start instead, for files up to 20 MB. It returns file bytes, not readable text:
+the start instead, for files up to 10 MB. It returns file bytes, not readable text:
 read a bill's text with `get_latest_bill_document`, and give the user an older version's `url` from
 `get_documents` rather than reading its bytes. Its descriptor carries `_meta.ui.visibility:
 ["app"]`: the bill card's PDF viewer is its caller, so a host that honors MCP Apps visibility leaves
@@ -861,21 +861,26 @@ it out of the tools you can call.
 | --- | --- | --- | --- |
 | `url` | string, required | — | Must parse as a URL |
 | `offset` | integer | `0` | Byte offset, not a row offset |
-| `chunk_size` | integer | `750000` | 1 - 2,000,000 bytes |
+| `chunk_size` | integer | `512000` | 1 - 2,000,000 bytes; a call returns at most 512,000 whatever it asks for |
 
 ```json
-{ "bytes": "JVBERi0xLjQK...", "offset": 0, "byteCount": 750000, "totalBytes": 2400000, "hasMore": true }
+{ "bytes": "JVBERi0xLjQK...", "offset": 0, "byteCount": 512000, "totalBytes": 2400000, "hasMore": true }
 ```
 
 **The next offset is `offset + byteCount`, not `byteCount`.** The two are equal only for the first
 chunk, where `offset` is 0; treating `byteCount` as the next offset re-reads chunk 2 forever on any
-document past 1.5 MB. Accumulate: chunk 3 of the 2.4 MB example above starts at 1,500,000.
+document longer than two chunks. Accumulate: chunk 3 of the 2.4 MB example above starts at
+1,024,000. Never step by `chunk_size`: a call that asks for more than 512,000 bytes gets 512,000, so
+`offset + chunk_size` skips part of the file.
 
 `totalBytes` comes from the `Content-Range` header and is `undefined` when the server omits it;
 `hasMore` then falls back to "the chunk came back full".
 
-Markdown output deliberately omits the base64 payload and prints only chunk metadata. Read
-`structuredContent.bytes`, or pass `response_format: "json"`.
+Only `response_format: "json"` returns the base64 payload, and only in `structuredContent.bytes`; its
+text holds the other fields and a note saying where the bytes are. Markdown output describes the
+chunk without downloading it. When the source gives no size, its `structuredContent` leaves out
+`byteCount` and `hasMore`, and its text says "unknown". Read a response promptly: one left unread for
+30 seconds is cut off.
 
 The tool refuses in these cases, each returning explanatory text:
 
@@ -886,8 +891,10 @@ The tool refuses in these cases, each returning explanatory text:
 | URL names a port | `Unable to read PDF: Only the default https port is supported.` |
 | Host not on the allowlist | `Unable to read PDF: This host is not on the allowed list of known legislative document sources.` |
 | Status is neither `206` nor `200` | `Failed to fetch PDF bytes (status <status>).` |
-| A `200` (Range ignored) for a file over 20 MB | `This PDF is too large to read from a source without byte-range support (over 20 MB).` |
+| A `200` (Range ignored) for a file over 10 MB | `This PDF is too large to read from a source without byte-range support (over 10 MB).` |
 | `Content-Type` is not `application/pdf` | `Response content-type is not a PDF (application/pdf).` |
+| Too many PDF reads from one IP address in a minute | `Too many PDF reads. Retry in 60 seconds.` |
+| The reader is already serving as many documents as it can | `The PDF reader is busy with other documents. Retry in a few seconds.` |
 
 Fetches run with `redirect: "manual"`, so redirects are rejected rather than followed.
 

@@ -22,6 +22,12 @@ plugin's guidance, including updates made to match what the server returns.
   is reported to Clerk, without arguments or results. Signing in stays optional, and calls made
   without it stay anonymous.
 
+- Updated to match the server: `read_pdf_bytes` returns at most 512,000 bytes a call, which is also
+  its default, so the next chunk starts at `offset + byteCount` whatever `chunk_size` asked for. A
+  source that ignores Range is read for files up to 10 MB, down from 20 MB. The base64 bytes come
+  only in `structuredContent` with `response_format: "json"`, and the tool reference lists its two
+  new messages, for too many PDF reads and for a busy reader.
+
 ### Added
 
 - Updated to match the server: **`find_legislators` finds your state legislators by place.** Give
