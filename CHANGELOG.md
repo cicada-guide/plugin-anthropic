@@ -28,6 +28,11 @@ plugin's guidance, including updates made to match what the server returns.
   only in `structuredContent` with `response_format: "json"`, and the tool reference lists its two
   new messages, for too many PDF reads and for a busy reader.
 
+- Updated to match the server: `read_pdf_bytes`, which draws PDFs in the bill card, opens documents
+  from more legislature sites. It follows up to three redirects, each to an `https` address on the
+  server's allowlist, where it used to refuse them, and it accepts a PDF the source sends without a
+  `Content-Type`. The tool reference lists the two new redirect messages.
+
 ### Added
 
 - Updated to match the server: **`find_legislators` finds your state legislators by place.** Give

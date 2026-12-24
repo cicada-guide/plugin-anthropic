@@ -890,11 +890,14 @@ The tool refuses in these cases, each returning explanatory text:
 | URL carries a username or password | `Unable to read PDF: URLs with credentials are not supported.` |
 | URL names a port | `Unable to read PDF: Only the default https port is supported.` |
 | Host not on the allowlist | `Unable to read PDF: This host is not on the allowed list of known legislative document sources.` |
+| A redirect leads anywhere but an `https` URL on the allowlist | `Failed to fetch PDF bytes: the source redirects to a site that is not on the allowed list.` |
+| More than three redirects | `Failed to fetch PDF bytes (too many redirects).` |
 | Status is neither `206` nor `200` | `Failed to fetch PDF bytes (status <status>).` |
 | A `200` (Range ignored) for a file over 10 MB | `This PDF is too large to read from a source without byte-range support (over 10 MB).` |
-| `Content-Type` is not `application/pdf` | `Response content-type is not a PDF (application/pdf).` |
+| `Content-Type` is not `application/pdf`, or is missing and the reply is not a `200` that starts with `%PDF-` | `Response content-type is not a PDF (application/pdf).` |
 | Too many PDF reads from one IP address in a minute | `Too many PDF reads. Retry in 60 seconds.` |
 | The reader is already serving as many documents as it can | `The PDF reader is busy with other documents. Retry in a few seconds.` |
 
-Fetches run with `redirect: "manual"`, so redirects are rejected rather than followed.
+The tool follows up to three redirects, and checks each new address against the same scheme,
+credentials, port and allowlist rules as `url`.
 
