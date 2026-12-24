@@ -626,6 +626,9 @@ Empty and failed lookups:
 - When the geocoder cannot be reached: `Error: The address lookup (the U.S. Census Bureau geocoder)
   is unavailable right now. Try again in a moment, or look the seat up by zip, or by state and
   district.` Retry once, or ask for a ZIP code or a district.
+- Past 60 `address` lookups in a minute from one IP address: `Error: Too many address lookups. Retry
+  in 60 seconds, or look the seat up by zip, or by state and district.` Wait a full minute, or ask
+  for a ZIP code or a district; those lookups and map points do not count toward this limit.
 - A `state` that is not a U.S. state's code, or a `district` that is not a number or name, fails
   with an `Error:` line saying so. A district not recorded under that name returns empty
   `districts` and text naming what was looked up.

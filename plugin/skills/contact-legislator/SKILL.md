@@ -69,7 +69,9 @@ chamber afterward. Any other combination fails with `Error: Pass exactly one of:
   longer hold the seat.
 - **No match.** An address the geocoder cannot match returns no districts: ask for a fuller street
   address, or a ZIP code or district. An `Error:` saying the address lookup is unavailable means
-  the geocoder could not be reached: offer the ZIP code or district lookup instead.
+  the geocoder could not be reached: offer the ZIP code or district lookup instead. `Error: Too many
+  address lookups.` means too many came from this IP address in a minute: offer the same, or wait a
+  full minute before retrying the address.
 
 Members of Congress and local officials are not covered; say so when the user asks for one. With
 one legislator chosen, go to step 2 with their `people_id` as `id`, and pass the result's `point`

@@ -329,7 +329,8 @@ state and district number, then pass exactly one lookup mode:
   lookups). A ZIP or district lookup has none; call `show_official` with `id` alone.
 - An unmatched address returns no districts: ask for a fuller street address, or a ZIP code or
   district. A geocoder `Error:` says the address lookup is unavailable: offer the ZIP code or
-  district lookup.
+  district lookup. `Error: Too many address lookups.` means the limit of 60 a minute from one IP
+  address was hit: offer the same, or wait a full minute before retrying the address.
 
 ## Votes by subject
 

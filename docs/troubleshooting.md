@@ -199,7 +199,9 @@ back: give your street address, a ZIP code, or your state and district number.
 A ZIP code can span several districts. Claude then lists each with the share of the ZIP code it
 covers and asks for your street address, which picks one. When an address is not matched, give a
 fuller one (house number, street, city and state), or a ZIP code or district. When the address
-lookup is unavailable, a ZIP code or district still works.
+lookup is unavailable, a ZIP code or district still works. The same goes for `Too many address
+lookups. Retry in 60 seconds`: one IP address gets 60 address lookups a minute, shared by everyone
+behind it.
 
 When several legislators share the name, Claude lists them with party, state and the dates of their
 recorded votes, and asks which one you mean. Naming the state or party up front usually settles
