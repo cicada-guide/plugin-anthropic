@@ -33,6 +33,11 @@ plugin's guidance, including updates made to match what the server returns.
   server's allowlist, where it used to refuse them, and it accepts a PDF the source sends without a
   `Content-Type`. The tool reference lists the two new redirect messages.
 
+- Updated to match the server: `find_legislators` takes 60 street-address lookups a minute from one
+  IP address. Past that it answers `Error: Too many address lookups. Retry in 60 seconds, or look
+  the seat up by zip, or by state and district.` ZIP code, map point and district lookups do not
+  count. The tool reference, the workflow and `/cicada-guide:contact-legislator` say what to do.
+
 ### Added
 
 - Updated to match the server: **`find_legislators` finds your state legislators by place.** Give
